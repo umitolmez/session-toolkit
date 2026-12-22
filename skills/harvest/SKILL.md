@@ -20,6 +20,8 @@ Helper: `python3 "${CLAUDE_SKILL_DIR}/scripts/harvest.py" <command>`
 
 1. Run `ledger`. It lists earlier decisions for this project. Do not propose again
    anything marked `rejected`, unless there is new evidence; then say what is new.
+   Below them it lists what was approved or watched in other projects. Use those only as
+   evidence that a problem is not limited to this project.
 2. Read what exists before proposing: names and descriptions of the skills, agents,
    hooks and slash commands in the project's and the user's `.claude/`, plus CLAUDE.md
    and the README. Open a full file only when you have a candidate for it: the file
@@ -79,7 +81,8 @@ For a procedure or a fix, note two things from the session:
 Corrections and preferences from the user need neither.
 
 Something seen once, with low cost, is not a proposal yet: log it as `watch`. If the
-ledger already has it as `watch`, this is the second time, so propose it.
+ledger already has it as `watch`, here or in another project, this is the second time,
+so propose it.
 
 The bar decides, not a number. Five is a ceiling for the table, never a target:
 - Do not add weak items to fill it. Zero is a good result: say "nothing worth keeping"
@@ -96,11 +99,32 @@ A removal stays in the file it is in. For the rest, take the first that fits:
    because skills with overlapping triggers compete.
 3. **Hook**: a rule that must always hold and that a script can check. Use this also
    when a written rule already exists and was still broken.
-4. **CLAUDE.md line**: a short fact or rule needed in nearly every session. Use the
-   project's CLAUDE.md if it is about this project only, and the global
-   `~/.claude/CLAUDE.md` if it holds in every project.
+4. **CLAUDE.md line**: a short fact or rule needed in nearly every session.
 5. **New skill**: a procedure or knowledge needed only sometimes.
 6. **New agent**: work that runs alone, reads a lot and returns a short result.
+
+Then choose the scope of anything new. The default is **project**: one session shows what
+this project needs, not what every project needs. Choose **global** only if one of these
+is true:
+- It is about the user or their machine, not the project: how they want to work, Claude
+  Code itself, a tool on their computer. Its content names no path, command or technology
+  that belongs to this project.
+- The user said they want it everywhere, or there is evidence of the same problem in
+  another project.
+
+"Could be useful in other projects" is not a reason. An update, fix or removal has the
+scope of the file it changes.
+
+Where each scope is written:
+- Skill, agent, hook, command, CLAUDE.md: project is the repo's `.claude/` or CLAUDE.md,
+  global is `~/.claude/`.
+- Memory: always project. It goes in this project's memory folder,
+  `~/.claude/projects/<project>/memory/`, with a line in its `MEMORY.md`, never in the
+  repo. What should hold everywhere is a global CLAUDE.md line instead.
+- File: project is a file in the repo, global is any file outside it, such as `~/.zshrc`.
+- Part of an installed plugin: change the plugin's source repo, never the copy in
+  `~/.claude/plugins/`, which the next update replaces. If the source is not on this
+  machine, propose it as a note for the plugin's author and write nothing.
 
 ## 5. Propose, then stop
 
@@ -109,11 +133,13 @@ Write nothing yet, apart from `watch` lines in the ledger. Show, most useful fir
 | # | Type | Action | Name | When it triggers | Evidence | Benefit |
 |---|---|---|---|---|---|---|
 
-Type is what the item is: Skill, Agent, Hook, Command, CLAUDE.md (global), CLAUDE.md
-(project), Memory, or File for a script, config or README. Never write plain "CLAUDE.md",
-and never list a CLAUDE.md as File, also when it does not exist yet: global is
-`~/.claude/CLAUDE.md`, project is the one in the repo. Action is New, Update, Fix
-or Remove. Keep the two apart, and give the type in "Also passed" too.
+Type is what the item is, always with its scope: Skill, Agent, Hook, Command, CLAUDE.md,
+Memory, or File for a script, config or README, followed by (global), (project) or
+(plugin: its name), for example "Skill (global)". Never list a CLAUDE.md as File, also
+when it does not exist yet. Action is New, Update, Fix or Remove. Keep the two apart.
+
+For a new global item, say why: "Global, because ...". If you cannot, make it project.
+Give the type, the scope and this reason in "Also passed" too.
 
 Benefit is High, Medium or Low, with a measured number only if the session has one.
 
@@ -130,11 +156,16 @@ Mark with ⚠, and say for each:
 
 "All" does not cover ⚠ items: they need their number named.
 
-End with one question: which numbers should I write?
+End with one question: which numbers should I write? Say that the user can also change
+the scope of a number.
 
 ## 6. Write what was approved
 
 - Existing file: show the diff, change only those lines, keep the rest.
+- Scope changed by the user: show the new path. If it becomes global, take out what
+  belongs only to this project. If the item is in an existing file, ask whether to move or
+  copy it. After a move, take it out of the old place by the removal rules below, so that
+  two copies do not compete.
 - Removal: first confirm that its evidence still holds; if not, remove nothing and say so.
   For a duplicate, search the other file again. For a rule that a hook enforces, run the
   "must be blocked" half of the hook test below.

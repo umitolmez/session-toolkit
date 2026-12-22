@@ -40,6 +40,8 @@ Hiçbir şey kendiliğinden çalışmaz: hook yoktur, ayarlarına bir şey eklen
 
 Sırayla ilk uyan yere: kaynağı düzelt, var olanı güncelle, hook, CLAUDE.md satırı, yeni skill, yeni agent. Güncelleme yeni dosyadan önce gelir, çünkü benzer durumlarda tetiklenen skill'ler birbiriyle çakışır.
 
+Yeni öneriler varsayılan olarak projeye yazılır. Bir öneri ancak seninle ya da bilgisayarınla ilgiliyse, her yerde geçerli olmasını istediysen veya aynı sorun başka bir projede de çıktıysa global (`~/.claude/`) olur. Her öneride kapsam yazar, yeni global önerilerde nedeni de belirtilir ve kapsamı değiştirebilirsin.
+
 ## Kurulum
 
 Python 3.9 veya üstü ve git gerekir. Başka bağımlılığı yoktur.
@@ -85,7 +87,7 @@ Anthropic'in `skill-creator` skill'i kullanılabiliyorsa yeni skill'ler ve büy�
 ## Gizlilik
 
 - Script yerelde çalışır, ağa bağlanmaz ve model çağırmaz.
-- Kararlar ve incelenen session'ların kimlikleri `~/.claude/session-harvest/ledger.jsonl` dosyasında tutulur.
+- Kararlar ve incelenen session'ların kimlikleri `~/.claude/session-harvest/ledger.jsonl` dosyasında tutulur. Bir projede onayladıkların ve izleme listesine alınanlar, başka bir projede `harvest` çalıştırdığında da Claude'a gösterilir.
 - `past`, Claude Code'un bilgisayarında tuttuğu session kayıtlarını okur. Liste ve özetler açık olan session'da Claude'a verilir. Yaygın parola ve token kalıpları önce silinir. Bu garanti değildir, sırlar için buna güvenme.
 
 ## Durum

@@ -1,8 +1,8 @@
-# session-harvest
+# session-toolkit
 
 *[English](README.md)*
 
-Biten bir çalışma session'ını gözden geçirip hangi skill, agent, hook veya kuralın ekleneceğini ya da güncelleneceğini öneren bir Claude Code skill'i. Numaraları sen seçersin. Seçmeden hiçbir şey yazılmaz.
+Claude Code session'ları için bir eklenti. İlk skill'i `harvest`, biten bir çalışma session'ını gözden geçirip hangi skill, agent, hook veya kuralın ekleneceğini ya da güncelleneceğini önerir. Numaraları sen seçersin. Seçmeden hiçbir şey yazılmaz.
 
 ## Neden?
 
@@ -12,7 +12,7 @@ Bir session'ın en değerli kısmı çoğu zaman ters giden şeylerdir: sessizce
 
 ```mermaid
 flowchart TD
-    A[Claude Code'da çalışırsın] --> B["/session-harvest:session-harvest yazarsın"]
+    A[Claude Code'da çalışırsın] --> B["/session-toolkit:harvest yazarsın"]
     B --> C{Hangi session?}
     C -->|Bu session| D[Claude konuşmayı inceler]
     C -->|past| E[En fazla üç tane seçersin, Claude her birinin kısa özetini okur]
@@ -45,14 +45,14 @@ Python 3.9 veya üstü ve git gerekir. Başka bağımlılığı yoktur.
 Terminalde:
 
 ```
-claude plugin marketplace add umitolmez/session-harvest
-claude plugin install session-harvest@umitolmez
+claude plugin marketplace add umitolmez/session-toolkit
+claude plugin install session-toolkit@umitolmez
 ```
 
 Kaldırmak için (karar kaydı, sen silene kadar `~/.claude/session-harvest/` içinde kalır):
 
 ```
-claude plugin uninstall session-harvest@umitolmez
+claude plugin uninstall session-toolkit@umitolmez
 claude plugin marketplace remove umitolmez
 ```
 
@@ -60,12 +60,12 @@ claude plugin marketplace remove umitolmez
 
 | Komut | Ne yapar? |
 |---|---|
-| `/session-harvest:session-harvest` | Açık olan session'ı inceler |
-| `/session-harvest:session-harvest past` | Projedeki son session'ları listeler, seçtiklerini inceler |
+| `/session-toolkit:harvest` | Açık olan session'ı inceler |
+| `/session-toolkit:harvest past` | Projedeki son session'ları listeler, seçtiklerini inceler |
 
 ## skill-creator ile birlikte
 
-Anthropic'in `skill-creator` skill'i kullanılabiliyorsa yeni skill'ler ve büyük yeniden yazımlar onunla yapılır. Neyin saklanacağına ve nereye yazılacağına `session-harvest` karar verir. `skill-creator` testleri iznin olmadan çalıştırılmaz, çünkü token harcar ve gerçek işler başlatabilirler.
+Anthropic'in `skill-creator` skill'i kullanılabiliyorsa yeni skill'ler ve büyük yeniden yazımlar onunla yapılır. Neyin saklanacağına ve nereye yazılacağına `harvest` karar verir. `skill-creator` testleri iznin olmadan çalıştırılmaz, çünkü token harcar ve gerçek işler başlatabilirler.
 
 ## Gizlilik
 

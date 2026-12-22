@@ -6,7 +6,7 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 export CLAUDE_CONFIG_DIR="$T/cfg" PYTHONDONTWRITEBYTECODE=1
 mkdir -p "$T/cfg/projects/p" "$T/other"
-h() { python3 "$ROOT/skills/session-harvest/scripts/harvest.py" "$@"; }
+h() { python3 "$ROOT/skills/harvest/scripts/harvest.py" "$@"; }
 has() { grep -qF -- "$2" <<<"$1" || { echo "FAIL: $3"; exit 1; }; echo "ok: $3"; }
 hasnt() { if grep -qE -- "$2" <<<"$1"; then echo "FAIL: $3"; exit 1; fi; echo "ok: $3"; }
 

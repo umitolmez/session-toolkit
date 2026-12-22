@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ledger and session digests for the session-harvest skill.
+"""Ledger and session digests for the harvest skill.
 
 Local only: no network, no model calls, no hooks.
 Decisions are kept in ~/.claude/session-harvest/ledger.jsonl.

@@ -1,10 +1,10 @@
 ---
-name: session-harvest
+name: harvest
 description: Review a work session and propose which skills, agents, hooks or rules to add or update, writing only what the user approves. Use at the end of a session, or when the user says "harvest", "retro", "session'ı kapat", "bu session'dan ne çıkar", "bunu skill yap". Not for testing or tuning one existing skill (skill-creator) or for tidying memory files (consolidate-memory).
 argument-hint: "[past]"
 ---
 
-# Session harvest
+# Harvest
 
 Turn what went wrong or got repeated in a session into small, approved changes to the
 user's skills, agents, hooks and rules. Reply in the user's language. Write files in

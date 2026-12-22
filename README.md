@@ -1,8 +1,8 @@
-# session-harvest
+# session-toolkit
 
 *[Türkçe](README.tr.md)*
 
-A Claude Code skill that reviews a finished work session and proposes which skills, agents, hooks or rules to add or update. You pick the numbers. Nothing is written before that.
+A Claude Code plugin for working sessions. Its first skill, `harvest`, reviews a finished work session and proposes which skills, agents, hooks or rules to add or update. You pick the numbers. Nothing is written before that.
 
 ## Why
 
@@ -12,7 +12,7 @@ The useful part of a session is often what went wrong: the flag that was silentl
 
 ```mermaid
 flowchart TD
-    A[You work in Claude Code] --> B[You run /session-harvest:session-harvest]
+    A[You work in Claude Code] --> B[You run /session-toolkit:harvest]
     B --> C{Which sessions?}
     C -->|This one| D[Claude reviews the conversation]
     C -->|past| E[You pick up to three; Claude reads a short digest of each]
@@ -45,14 +45,14 @@ You need Python 3.9 or later and git. There are no other dependencies.
 In Claude Code's terminal:
 
 ```
-claude plugin marketplace add umitolmez/session-harvest
-claude plugin install session-harvest@umitolmez
+claude plugin marketplace add umitolmez/session-toolkit
+claude plugin install session-toolkit@umitolmez
 ```
 
 To remove it (the ledger stays in `~/.claude/session-harvest/` until you delete it):
 
 ```
-claude plugin uninstall session-harvest@umitolmez
+claude plugin uninstall session-toolkit@umitolmez
 claude plugin marketplace remove umitolmez
 ```
 
@@ -60,12 +60,12 @@ claude plugin marketplace remove umitolmez
 
 | Command | What it does |
 |---|---|
-| `/session-harvest:session-harvest` | Reviews the current session |
-| `/session-harvest:session-harvest past` | Lists recent sessions of this project and reviews the ones you pick |
+| `/session-toolkit:harvest` | Reviews the current session |
+| `/session-toolkit:harvest past` | Lists recent sessions of this project and reviews the ones you pick |
 
 ## Together with skill-creator
 
-If Anthropic's `skill-creator` skill is available, new skills and large rewrites are written with it. `session-harvest` decides what is worth keeping and where it belongs. The evals of `skill-creator` are not run without your permission, because they cost tokens and can start real work.
+If Anthropic's `skill-creator` skill is available, new skills and large rewrites are written with it. `harvest` decides what is worth keeping and where it belongs. The evals of `skill-creator` are not run without your permission, because they cost tokens and can start real work.
 
 ## Privacy
 

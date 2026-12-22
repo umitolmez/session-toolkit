@@ -1,7 +1,7 @@
 {
-  "name": "session-harvest",
+  "name": "session-toolkit",
   "description": "Review a session and approve what becomes a skill, agent, hook or rule",
   "author": { "name": "umitolmez" },
-  "repository": "https://github.com/umitolmez/session-harvest",
+  "repository": "https://github.com/umitolmez/session-toolkit",
   "license": "MIT"
 }

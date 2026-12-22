@@ -6,7 +6,8 @@ Decisions are kept in ~/.claude/session-harvest/ledger.jsonl.
 
   ledger                     earlier decisions for this project
   log <status> <name> <why>  record a decision: approved, rejected or watch
-  recent                     latest sessions of this project
+  recent                     latest sessions of this project, and which were reviewed
+  reviewed <session_id>      mark a session as reviewed
   digest <session_id>        short, redacted view of one session
 """
 import json
@@ -86,24 +87,45 @@ def user_text(item):
 def cmd_ledger():
     here, rows = project(os.getcwd()), []
     if LEDGER.is_file():
-        rows = [r for r in entries(LEDGER) if r.get("project") == here]
+        rows = [r for r in entries(LEDGER) if r.get("project") == here and r.get("status") != "reviewed"]
     print("\n".join(f"{r['date']}  {r['status']:<8}  {r['name']}: {r['why']}" for r in rows[-60:])
           or "No earlier decisions.")
+
+
+def transcript(sid):
+    if not re.fullmatch(r"[\w\-]+", sid):
+        sys.exit("Invalid session id.")
+    path = next(iter((CLAUDE / "projects").glob(f"*/{sid}.jsonl")), None)
+    if not path:
+        sys.exit("Transcript not found.")
+    return path
+
+
+def add_row(status, name, why, **extra):
+    LEDGER.parent.mkdir(parents=True, exist_ok=True)
+    row = {"date": datetime.now().strftime("%Y-%m-%d"), "project": project(os.getcwd()),
+           "status": status, "name": cut(name, 100), "why": cut(why, 300), **extra}
+    with open(LEDGER, "a", encoding="utf-8") as handle:
+        handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
 def cmd_log(status, name, why):
     if status not in ("approved", "rejected", "watch"):
         sys.exit("Status must be approved, rejected or watch.")
-    LEDGER.parent.mkdir(parents=True, exist_ok=True)
-    row = {"date": datetime.now().strftime("%Y-%m-%d"), "project": project(os.getcwd()),
-           "status": status, "name": cut(name, 100), "why": cut(why, 300)}
-    with open(LEDGER, "a", encoding="utf-8") as handle:
-        handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    add_row(status, name, why)
     print("Logged.")
 
 
+def cmd_reviewed(sid):
+    prompts = sum(bool(user_text(item)) for item in entries(transcript(sid)))
+    add_row("reviewed", sid, f"{prompts} prompts", prompts=prompts)
+    print("Marked as reviewed.")
+
+
 def cmd_recent():
-    here, known, shown = project(os.getcwd()), {}, 0
+    here, known, shown, seen = project(os.getcwd()), {}, 0, {}
+    if LEDGER.is_file():
+        seen = {r.get("name"): r for r in entries(LEDGER) if r.get("status") == "reviewed"}
     files = sorted((CLAUDE / "projects").glob("*/*.jsonl"),
                    key=lambda p: p.stat().st_mtime, reverse=True)
     for path in files[:SCAN]:
@@ -121,7 +143,11 @@ def cmd_recent():
         if known[cwd] != here:
             continue
         when = datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
-        print(f"{path.stem}  {when}  prompts={prompts} tools={tools}  {cut(' '.join(first.split()), 80)}")
+        mark, row = "", seen.get(path.stem)
+        if row:
+            new = prompts - row.get("prompts", 0)
+            mark = f"[reviewed {row.get('date')}" + (f", {new} new prompts since" if new > 0 else "") + "]  "
+        print(f"{path.stem}  {when}  prompts={prompts} tools={tools}  {mark}{cut(' '.join(first.split()), 80)}")
         shown += 1
         if shown == SHOW:
             break
@@ -130,11 +156,7 @@ def cmd_recent():
 
 
 def cmd_digest(sid):
-    if not re.fullmatch(r"[\w\-]+", sid):
-        sys.exit("Invalid session id.")
-    path = next(iter((CLAUDE / "projects").glob(f"*/{sid}.jsonl")), None)
-    if not path:
-        sys.exit("Transcript not found.")
+    path = transcript(sid)
     out = []
     for item in entries(path):
         text = user_text(item)
@@ -162,7 +184,8 @@ def cmd_digest(sid):
 
 
 COMMANDS = {"ledger": (cmd_ledger, 0), "log": (cmd_log, 3),
-            "recent": (cmd_recent, 0), "digest": (cmd_digest, 1)}
+            "recent": (cmd_recent, 0), "reviewed": (cmd_reviewed, 1),
+            "digest": (cmd_digest, 1)}
 
 if __name__ == "__main__":
     args = sys.argv[1:]

@@ -74,7 +74,7 @@ Sonra `/reload-plugins` yaz ya da yeni bir session aç. Önemli değişikliklerd
 | Komut | Ne yapar? |
 |---|---|
 | `/session-toolkit:harvest` | Açık olan session'ı inceler |
-| `/session-toolkit:harvest past` | Projedeki son session'ları listeler, seçtiklerini inceler |
+| `/session-toolkit:harvest past` | Projedeki son session'ları listeler, daha önce incelenenleri işaretler, seçtiklerini inceler |
 
 ## skill-creator ile birlikte
 
@@ -83,7 +83,7 @@ Anthropic'in `skill-creator` skill'i kullanılabiliyorsa yeni skill'ler ve büy�
 ## Gizlilik
 
 - Script yerelde çalışır, ağa bağlanmaz ve model çağırmaz.
-- Kararlar `~/.claude/session-harvest/ledger.jsonl` dosyasında tutulur.
+- Kararlar ve incelenen session'ların kimlikleri `~/.claude/session-harvest/ledger.jsonl` dosyasında tutulur.
 - `past`, Claude Code'un bilgisayarında tuttuğu session kayıtlarını okur. Liste ve özetler açık olan session'da Claude'a verilir. Yaygın parola ve token kalıpları önce silinir. Bu garanti değildir, sırlar için buna güvenme.
 
 ## Durum

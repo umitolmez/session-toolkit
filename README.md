@@ -74,7 +74,7 @@ Then run `/reload-plugins`, or start a new session. To hear about important chan
 | Command | What it does |
 |---|---|
 | `/session-toolkit:harvest` | Reviews the current session |
-| `/session-toolkit:harvest past` | Lists recent sessions of this project and reviews the ones you pick |
+| `/session-toolkit:harvest past` | Lists recent sessions of this project, marks the ones already reviewed, and reviews the ones you pick |
 
 ## Together with skill-creator
 
@@ -83,7 +83,7 @@ If Anthropic's `skill-creator` skill is available, new skills and large rewrites
 ## Privacy
 
 - The script runs locally, with no network access and no model calls.
-- Decisions are stored in `~/.claude/session-harvest/ledger.jsonl`.
+- Decisions, and the ids of reviewed sessions, are stored in `~/.claude/session-harvest/ledger.jsonl`.
 - `past` reads the transcripts that Claude Code keeps on your machine. The list and the digests are given to Claude in your current session. Common password and token patterns are removed first. This is best effort, so do not rely on it for secrets.
 
 ## Status

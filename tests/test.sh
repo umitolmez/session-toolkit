@@ -36,6 +36,15 @@ has "$R" "here" "a session from a worktree is listed for the main checkout"
 hasnt "$R" "elsewhere" "a session of another project is not listed"
 hasnt "$R" "hunter2|pw123" "the list hides secrets"
 
+hasnt "$R" "\[reviewed" "a new session is not marked as reviewed"
+h reviewed here >/dev/null
+R=$(h recent)
+has "$R" "[reviewed" "a reviewed session is marked"
+hasnt "$R" "new prompts since" "a reviewed session without new prompts says so"
+echo '{"type":"user","message":{"content":"one more thing"}}' >>"$T/cfg/projects/p/here.jsonl"
+has "$(h recent)" "1 new prompts since" "new prompts after a review are counted"
+has "$(h ledger)" "No earlier decisions." "reviewed sessions are not listed as decisions"
+
 D=$(h digest here)
 has "$D" "not like that" "the digest shows what the user said"
 has "$D" "boom" "the digest shows errors"

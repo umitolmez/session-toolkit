@@ -12,7 +12,7 @@ The useful part of a session is often what went wrong: the flag that was silentl
 
 ```mermaid
 flowchart TD
-    A[You work in Claude Code] --> B[You run /session-harvest]
+    A[You work in Claude Code] --> B[You run /session-harvest:session-harvest]
     B --> C{Which sessions?}
     C -->|This one| D[Claude reviews the conversation]
     C -->|past| E[You pick up to three; Claude reads a short digest of each]
@@ -42,22 +42,26 @@ The first that fits: fix the source, update something that exists, a hook, a lin
 
 You need Python 3.9 or later and git. There are no other dependencies.
 
-```
-git clone https://github.com/umitolmez/session-harvest ~/.claude/skills/session-harvest
-```
-
-To remove it, together with its ledger:
+In Claude Code's terminal:
 
 ```
-rm -r ~/.claude/skills/session-harvest ~/.claude/session-harvest
+claude plugin marketplace add umitolmez/session-harvest
+claude plugin install session-harvest@umitolmez
+```
+
+To remove it (the ledger stays in `~/.claude/session-harvest/` until you delete it):
+
+```
+claude plugin uninstall session-harvest@umitolmez
+claude plugin marketplace remove umitolmez
 ```
 
 ## Use
 
 | Command | What it does |
 |---|---|
-| `/session-harvest` | Reviews the current session |
-| `/session-harvest past` | Lists recent sessions of this project and reviews the ones you pick |
+| `/session-harvest:session-harvest` | Reviews the current session |
+| `/session-harvest:session-harvest past` | Lists recent sessions of this project and reviews the ones you pick |
 
 ## Together with skill-creator
 

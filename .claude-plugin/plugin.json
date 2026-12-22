@@ -1,0 +1,7 @@
+{
+  "name": "session-harvest",
+  "description": "Review a session and approve what becomes a skill, agent, hook or rule",
+  "author": { "name": "umitolmez" },
+  "repository": "https://github.com/umitolmez/session-harvest",
+  "license": "MIT"
+}

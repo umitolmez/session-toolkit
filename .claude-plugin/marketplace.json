@@ -1,0 +1,12 @@
+{
+  "name": "umitolmez",
+  "description": "Plugins by umitolmez",
+  "owner": { "name": "umitolmez" },
+  "plugins": [
+    {
+      "name": "session-harvest",
+      "source": "./",
+      "description": "Review a session and approve what becomes a skill, agent, hook or rule"
+    }
+  ]
+}

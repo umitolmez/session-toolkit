@@ -12,7 +12,7 @@ Bir session'ın en değerli kısmı çoğu zaman ters giden şeylerdir: sessizce
 
 ```mermaid
 flowchart TD
-    A[Claude Code'da çalışırsın] --> B[/session-harvest yazarsın]
+    A[Claude Code'da çalışırsın] --> B["/session-harvest:session-harvest yazarsın"]
     B --> C{Hangi session?}
     C -->|Bu session| D[Claude konuşmayı inceler]
     C -->|past| E[En fazla üç tane seçersin, Claude her birinin kısa özetini okur]
@@ -42,22 +42,26 @@ Sırayla ilk uyan yere: kaynağı düzelt, var olanı güncelle, hook, CLAUDE.md
 
 Python 3.9 veya üstü ve git gerekir. Başka bağımlılığı yoktur.
 
-```
-git clone https://github.com/umitolmez/session-harvest ~/.claude/skills/session-harvest
-```
-
-Karar kaydıyla birlikte kaldırmak için:
+Terminalde:
 
 ```
-rm -r ~/.claude/skills/session-harvest ~/.claude/session-harvest
+claude plugin marketplace add umitolmez/session-harvest
+claude plugin install session-harvest@umitolmez
+```
+
+Kaldırmak için (karar kaydı, sen silene kadar `~/.claude/session-harvest/` içinde kalır):
+
+```
+claude plugin uninstall session-harvest@umitolmez
+claude plugin marketplace remove umitolmez
 ```
 
 ## Kullanım
 
 | Komut | Ne yapar? |
 |---|---|
-| `/session-harvest` | Açık olan session'ı inceler |
-| `/session-harvest past` | Projedeki son session'ları listeler, seçtiklerini inceler |
+| `/session-harvest:session-harvest` | Açık olan session'ı inceler |
+| `/session-harvest:session-harvest past` | Projedeki son session'ları listeler, seçtiklerini inceler |
 
 ## skill-creator ile birlikte
 

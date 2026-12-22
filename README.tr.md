@@ -59,6 +59,10 @@ rm -r ~/.claude/skills/session-harvest ~/.claude/session-harvest
 | `/session-harvest` | Açık olan session'ı inceler |
 | `/session-harvest past` | Projedeki son session'ları listeler, seçtiklerini inceler |
 
+## skill-creator ile birlikte
+
+Anthropic'in `skill-creator` skill'i kullanılabiliyorsa yeni skill'ler ve büyük yeniden yazımlar onunla yapılır. Neyin saklanacağına ve nereye yazılacağına `session-harvest` karar verir. `skill-creator` testleri iznin olmadan çalıştırılmaz, çünkü token harcar ve gerçek işler başlatabilirler.
+
 ## Gizlilik
 
 - Script yerelde çalışır, ağa bağlanmaz ve model çağırmaz.

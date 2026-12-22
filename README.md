@@ -59,6 +59,10 @@ rm -r ~/.claude/skills/session-harvest ~/.claude/session-harvest
 | `/session-harvest` | Reviews the current session |
 | `/session-harvest past` | Lists recent sessions of this project and reviews the ones you pick |
 
+## Together with skill-creator
+
+If Anthropic's `skill-creator` skill is available, new skills and large rewrites are written with it. `session-harvest` decides what is worth keeping and where it belongs. The evals of `skill-creator` are not run without your permission, because they cost tokens and can start real work.
+
 ## Privacy
 
 - The script runs locally, with no network access and no model calls.

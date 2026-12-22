@@ -103,6 +103,12 @@ End with one question: which numbers should I write?
 ## 6. Write what was approved
 
 - Existing file: show the diff, change only those lines, keep the rest.
+- New skill, or a large rewrite of one: if the `skill-creator` skill is available, use it
+  to write the skill. Give it the approved content and the evidence, so that it does not
+  interview the user again. Do not run its evals unless the user agrees: they cost
+  tokens and can start real builds or test runs. If it is not available, write the skill
+  yourself by the rules below.
+- Small update, agent, hook or CLAUDE.md line: edit it directly.
 - Skill description: say when to use it, with words the user really types. Say when
   not to use it if another skill is close.
 - Body: the steps, then a "Watch out" section with the real mistakes (symptom, cause,

@@ -1,6 +1,6 @@
 ---
 name: harvest
-description: Review a work session and propose which skills, agents, hooks or rules to add or update, writing only what the user approves. Use at the end of a session, or when the user says "harvest", "retro", "session'ı kapat", "bu session'dan ne çıkar", "bunu skill yap". Not for testing or tuning one existing skill (skill-creator) or for tidying memory files (consolidate-memory).
+description: Review a work session and propose which skills, agents, hooks or rules to add, update or remove, writing only what the user approves. Use at the end of a session, or when the user says "harvest", "retro", "session'ı kapat", "bu session'dan ne çıkar", "bunu skill yap". Not for testing or tuning one existing skill (skill-creator) or for tidying memory files (consolidate-memory).
 argument-hint: "[past]"
 ---
 
@@ -39,6 +39,9 @@ Look for, strongest first:
 - a multi-step procedure done more than once, or sure to come back
 - an existing skill, agent or hook that misfired, was missing a step, or was not
   used when it should have been
+- a line in the files from step 1 that should go: the session showed it to be wrong or
+  out of date, it repeats or contradicts another line that loads with it, or a hook
+  already enforces it in full
 
 Every candidate needs evidence: what happened, and where in the session. No evidence,
 no candidate.
@@ -50,6 +53,11 @@ Propose a candidate only if all are true:
   careful" is not a change.
 - It is likely to happen again.
 - It is not already in the code, README, CLAUDE.md or an existing skill.
+
+A removal needs only evidence that the line is wrong or not needed: a quote from the
+session, or the file and line that already holds the same rule. Similar wording is not
+enough; the other rule must cover the same cases. "Claude would do this anyway" is not
+evidence. If a wrong line has a correct version, update it instead.
 
 For a procedure or a fix, note two things from the session:
 - **Check**: what showed that it works (a test, a clean exit, a green build). "Seemed
@@ -70,7 +78,7 @@ The bar decides, not a number. Five is a ceiling for the table, never a target:
 
 ## 4. Choose the place
 
-Take the first that fits:
+A removal stays in the file it is in. For the rest, take the first that fits:
 1. **Fix the source**: a script, config or README is wrong, so correct that.
 2. **Update** an existing skill, agent or hook. Prefer this to adding a new one,
    because skills with overlapping triggers compete.
@@ -92,25 +100,27 @@ Write nothing yet, apart from `watch` lines in the ledger. Show, most useful fir
 Type is what the item is: Skill, Agent, Hook, Command, CLAUDE.md (global), CLAUDE.md
 (project), Memory, or File for a script, config or README. Never write plain "CLAUDE.md",
 and never list a CLAUDE.md as File, also when it does not exist yet: global is
-`~/.claude/CLAUDE.md`, project is the one in the repo. Action is New, Update or Fix. Keep
-the two apart, and give the type in "Also passed" too.
+`~/.claude/CLAUDE.md`, project is the one in the repo. Action is New, Update, Fix
+or Remove. Keep the two apart, and give the type in "Also passed" too.
 
 Benefit is High, Medium or Low, with a measured number only if the session has one.
 
 Below the table, for each number, give one or two lines with the exact content that
-would be added, and the full path of the file it goes into. Then "Also passed" if there
-is any, numbered on from the table so that the user can pick from it. Then a short "Not
+would be added or removed, and the full path of the file. For a removal, also give the
+evidence from step 3. Then "Also passed" if there is any, numbered on from the table so that the user can pick from it. Then a short "Not
 worth keeping" list with reasons, and your pick.
 
 Mark with ⚠ anything that loosens a safety rule, a permission or a guard hook, and say
-what would no longer be blocked. "All" does not cover ⚠ items: they need their
-number named.
+what would no longer be blocked. Removing a safety rule counts, and so does deleting a
+whole file. "All" does not cover ⚠ items: they need their number named.
 
 End with one question: which numbers should I write?
 
 ## 6. Write what was approved
 
 - Existing file: show the diff, change only those lines, keep the rest.
+- Removal of a duplicate: first search the other file again. If the rule is not there,
+  remove nothing and say so.
 - New skill, or a large rewrite of one: if the `skill-creator` skill is available, use it
   to write the skill. Give it the approved content and the evidence, so that it does not
   interview the user again. Do not run its evals unless the user agrees: they cost

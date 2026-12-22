@@ -2,7 +2,7 @@
 
 *[Türkçe](README.tr.md)*
 
-A Claude Code plugin for working sessions. Its first skill, `harvest`, reviews a finished work session and proposes which skills, agents, hooks or rules to add or update. You pick the numbers. Nothing is written before that.
+A Claude Code plugin for working sessions. Its first skill, `harvest`, reviews a finished work session and proposes which skills, agents, hooks or rules to add, update or remove. You pick the numbers. Nothing is written before that.
 
 ## Why
 
@@ -31,6 +31,7 @@ Nothing runs on its own: there are no hooks and nothing is added to your setting
 - It must be likely to happen again, and must not be documented already.
 - A procedure or fix records the check that showed it works, or is marked "unverified". What was tried and did not work is kept too.
 - Something seen once at low cost goes on a watch list. It becomes a proposal if it happens again.
+- Lines that turned out to be wrong, duplicated or already enforced by a hook can be proposed for removal. A duplicate is removed only after checking that the other copy is there.
 - The table holds at most 5. Others that pass are listed under "Also passed". "Nothing worth keeping" is a valid result.
 - Anything that loosens a safety rule is marked ⚠ and is not covered by "all". You must name its number.
 

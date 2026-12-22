@@ -2,7 +2,7 @@
 
 *[English](README.md)*
 
-Claude Code session'ları için bir eklenti. İlk skill'i `harvest`, biten bir çalışma session'ını gözden geçirip hangi skill, agent, hook veya kuralın ekleneceğini ya da güncelleneceğini önerir. Numaraları sen seçersin. Seçmeden hiçbir şey yazılmaz.
+Claude Code session'ları için bir eklenti. İlk skill'i `harvest`, biten bir çalışma session'ını gözden geçirip hangi skill, agent, hook veya kuralın ekleneceğini, güncelleneceğini ya da silineceğini önerir. Numaraları sen seçersin. Seçmeden hiçbir şey yazılmaz.
 
 ## Neden?
 
@@ -31,6 +31,7 @@ Hiçbir şey kendiliğinden çalışmaz: hook yoktur, ayarlarına bir şey eklen
 - Tekrar yaşanma ihtimali yüksek olmalı ve zaten belgelenmemiş olmalıdır.
 - Prosedür ve düzeltmelerde işe yaradığını gösteren kontrol yazılır, yoksa "unverified" diye işaretlenir. Denenip işe yaramayan yollar da saklanır.
 - Bir kez görülen, maliyeti düşük şeyler izleme listesine alınır. Tekrarlanırsa öneriye dönüşür.
+- Yanlış çıkan, tekrar eden veya bir hook'un zaten uyguladığı satırlar için silme önerilebilir. Tekrar eden satır, diğer kopyanın yerinde olduğu kontrol edildikten sonra silinir.
 - Tabloda en fazla 5 öneri olur. Şartları geçen diğerleri "Also passed" altında listelenir. "Kayda değer bir şey yok" da geçerli bir sonuçtur.
 - Güvenlik kuralı gevşeten öneriler ⚠ ile işaretlenir ve "hepsi" onayına girmez. Numarasını ayrıca yazman gerekir.
 

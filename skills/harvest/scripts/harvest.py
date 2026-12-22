@@ -85,9 +85,8 @@ def user_text(item):
 
 
 def cmd_ledger():
-    here, rows = project(os.getcwd()), []
-    if LEDGER.is_file():
-        rows = [r for r in entries(LEDGER) if r.get("project") == here and r.get("status") != "reviewed"]
+    here = project(os.getcwd())
+    rows = [r for r in ledger_rows() if r.get("project") == here and r.get("status") != "reviewed"]
     print("\n".join(f"{r['date']}  {r['status']:<8}  {r['name']}: {r['why']}" for r in rows[-60:])
           or "No earlier decisions.")
 
@@ -99,6 +98,10 @@ def transcript(sid):
     if not path:
         sys.exit("Transcript not found.")
     return path
+
+
+def ledger_rows():
+    return list(entries(LEDGER)) if LEDGER.is_file() else []
 
 
 def add_row(status, name, why, **extra):
@@ -119,36 +122,36 @@ def cmd_log(status, name, why):
 def cmd_reviewed(sid, upto=None):
     """Store a position, not a prompt count: what counts as a prompt may change."""
     path = transcript(sid)
-    if upto is not None and not re.fullmatch(r"[0-9]+", upto):
-        sys.exit("The entry must be a number.")
     read = sum(1 for _ in entries(path))
     if upto is not None:
+        if not re.fullmatch(r"[0-9]+", upto):
+            sys.exit("The entry must be a number.")
         read = min(read, int(upto))
     add_row("reviewed", sid, f"up to entry {read}", entries=read)
     print("Marked as reviewed.")
 
 
 def cmd_recent():
-    here, known, shown, found, seen = project(os.getcwd()), {}, 0, False, {}
-    if LEDGER.is_file():
-        seen = {r.get("name"): r for r in entries(LEDGER) if r.get("status") == "reviewed"}
+    here, known, shown, found = project(os.getcwd()), {}, 0, False
+    seen = {r.get("name"): r for r in ledger_rows() if r.get("status") == "reviewed"}
     files = sorted((CLAUDE / "projects").glob("*/*.jsonl"),
                    key=lambda p: p.stat().st_mtime, reverse=True)
     for path in files[:SCAN]:
         cwd, first, prompts, tools, new = "", "", 0, 0, 0
         row = seen.get(path.stem)
         for number, item in enumerate(entries(path), 1):
-            cwd = cwd or item.get("cwd") or ""
+            if not cwd and item.get("cwd"):
+                cwd = item["cwd"]
+                if cwd not in known:
+                    known[cwd] = project(cwd)
+                if known[cwd] != here:
+                    break
             text = user_text(item)
             first = first or text
             prompts += bool(text)
             new += bool(text and row and number > row.get("entries", 0))
             tools += sum(b.get("type") == "tool_use" for b in blocks(item))
-        if not cwd or not prompts:
-            continue
-        if cwd not in known:
-            known[cwd] = project(cwd)
-        if known[cwd] != here:
+        if not prompts or known.get(cwd) != here:
             continue
         when = datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d %H:%M")
         mark = ""
@@ -194,15 +197,12 @@ def cmd_digest(sid):
           f"Read up to entry {read}.\n" + text)
 
 
-COMMANDS = {"ledger": (cmd_ledger, 0), "log": (cmd_log, 3),
-            "recent": (cmd_recent, 0), "reviewed": (cmd_reviewed, 1),
-            "digest": (cmd_digest, 1)}
+COMMANDS = {"ledger": (cmd_ledger, (0,)), "log": (cmd_log, (3,)),
+            "recent": (cmd_recent, (0,)), "reviewed": (cmd_reviewed, (1, 2)),
+            "digest": (cmd_digest, (1,))}
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    if args[:1] == ["reviewed"] and len(args) == 3:
-        cmd_reviewed(*args[1:])
-        sys.exit()
-    if not args or args[0] not in COMMANDS or len(args) - 1 != COMMANDS[args[0]][1]:
+    if not args or args[0] not in COMMANDS or len(args) - 1 not in COMMANDS[args[0]][1]:
         sys.exit(__doc__)
     COMMANDS[args[0]][0](*args[1:])

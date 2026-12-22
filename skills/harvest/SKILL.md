@@ -84,8 +84,12 @@ Take the first that fits:
 
 Write nothing yet, apart from `watch` lines in the ledger. Show, most useful first:
 
-| # | Action | Name | When it triggers | Evidence from this session | Benefit |
-|---|---|---|---|---|---|
+| # | Type | Action | Name | When it triggers | Evidence from this session | Benefit |
+|---|---|---|---|---|---|---|
+
+Type is what the item is: Skill, Agent, Hook, Command, CLAUDE.md, Memory, or File for a
+script, config or README. Action is New, Update or Fix. Keep the two apart, and give the
+type in "Also passed" too.
 
 Benefit is High, Medium or Low, with a measured number only if the session has one.
 

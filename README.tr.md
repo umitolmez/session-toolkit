@@ -2,7 +2,7 @@
 
 *[English](README.md)*
 
-Claude Code session'ları için bir eklenti. İlk skill'i `harvest`, biten bir çalışma session'ını gözden geçirip hangi skill, agent, hook veya kuralın ekleneceğini ya da güncelleneceğini önerir. Numaraları sen seçersin. Seçmeden hiçbir şey yazılmaz.
+Claude Code session'ları için bir eklenti. İlk skill'i `harvest`, biten bir çalışma session'ını gözden geçirip hangi skill, agent, hook veya kuralın ekleneceğini, güncelleneceğini ya da silineceğini önerir. Numaraları sen seçersin. Seçmeden hiçbir şey yazılmaz.
 
 ## Neden?
 
@@ -27,12 +27,14 @@ Hiçbir şey kendiliğinden çalışmaz: hook yoktur, ayarlarına bir şey eklen
 
 ### Neler önerilir?
 
-- Her önerinin session'dan bir kanıtı olmalıdır.
+- Her ekleme veya güncelleme önerisinin session'dan bir kanıtı olmalıdır.
 - Tekrar yaşanma ihtimali yüksek olmalı ve zaten belgelenmemiş olmalıdır.
 - Prosedür ve düzeltmelerde işe yaradığını gösteren kontrol yazılır, yoksa "unverified" diye işaretlenir. Denenip işe yaramayan yollar da saklanır.
 - Bir kez görülen, maliyeti düşük şeyler izleme listesine alınır. Tekrarlanırsa öneriye dönüşür.
+- Silmenin şartları ayrıdır: yanlış, tekrar eden, çelişen veya bir hook'un zaten uyguladığı satırlar ile yerini başkası almış ya da artık çalışmayan skill, agent, hook veya komutlar için önerilir. Silmeden önce kanıt yeniden kontrol edilir.
+- Bütün bir dosya kalıcı olarak silinmez: güncel hali git'te yoksa `~/.claude/session-harvest/removed/` altına taşınır.
 - Tabloda en fazla 5 öneri olur. Şartları geçen diğerleri "Also passed" altında listelenir. "Kayda değer bir şey yok" da geçerli bir sonuçtur.
-- Güvenlik kuralı gevşeten öneriler ⚠ ile işaretlenir ve "hepsi" onayına girmez. Numarasını ayrıca yazman gerekir.
+- Güvenlik kuralı gevşeten veya bütün bir dosyayı silen öneriler ⚠ ile işaretlenir ve "hepsi" onayına girmez. Numarasını ayrıca yazman gerekir.
 
 ### Nereye yazılır?
 

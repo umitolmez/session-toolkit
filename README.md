@@ -2,7 +2,7 @@
 
 *[Türkçe](README.tr.md)*
 
-A Claude Code plugin for working sessions. Its first skill, `harvest`, reviews a finished work session and proposes which skills, agents, hooks or rules to add or update. You pick the numbers. Nothing is written before that.
+A Claude Code plugin for working sessions. Its first skill, `harvest`, reviews a finished work session and proposes which skills, agents, hooks or rules to add, update or remove. You pick the numbers. Nothing is written before that.
 
 ## Why
 
@@ -27,12 +27,14 @@ Nothing runs on its own: there are no hooks and nothing is added to your setting
 
 ### What gets proposed
 
-- Every proposal needs evidence from the session.
+- Every addition or update needs evidence from the session.
 - It must be likely to happen again, and must not be documented already.
 - A procedure or fix records the check that showed it works, or is marked "unverified". What was tried and did not work is kept too.
 - Something seen once at low cost goes on a watch list. It becomes a proposal if it happens again.
+- Removals have their own bar: a line that is wrong, duplicated, contradictory or already enforced by a hook, or a whole skill, agent, hook or command that was replaced or no longer works. The evidence is checked again before anything is removed.
+- A whole file is never deleted for good: if git does not have its current content, it is moved to `~/.claude/session-harvest/removed/`.
 - The table holds at most 5. Others that pass are listed under "Also passed". "Nothing worth keeping" is a valid result.
-- Anything that loosens a safety rule is marked ⚠ and is not covered by "all". You must name its number.
+- Anything that loosens a safety rule or deletes a whole file is marked ⚠ and is not covered by "all". You must name its number.
 
 ### Where it goes
 

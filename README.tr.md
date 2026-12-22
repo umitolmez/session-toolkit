@@ -27,13 +27,14 @@ Hiçbir şey kendiliğinden çalışmaz: hook yoktur, ayarlarına bir şey eklen
 
 ### Neler önerilir?
 
-- Her önerinin session'dan bir kanıtı olmalıdır.
+- Her ekleme veya güncelleme önerisinin session'dan bir kanıtı olmalıdır.
 - Tekrar yaşanma ihtimali yüksek olmalı ve zaten belgelenmemiş olmalıdır.
 - Prosedür ve düzeltmelerde işe yaradığını gösteren kontrol yazılır, yoksa "unverified" diye işaretlenir. Denenip işe yaramayan yollar da saklanır.
 - Bir kez görülen, maliyeti düşük şeyler izleme listesine alınır. Tekrarlanırsa öneriye dönüşür.
-- Yanlış çıkan, tekrar eden veya bir hook'un zaten uyguladığı satırlar için silme önerilebilir. Tekrar eden satır, diğer kopyanın yerinde olduğu kontrol edildikten sonra silinir.
+- Silmenin şartları ayrıdır. Yanlış, tekrar eden, çelişen veya bir hook'un zaten uyguladığı satırlar için önerilebilir. Yerini başkası almış ya da artık çalışmayan bir skill, agent, hook veya komut için de önerilebilir. Kanıt session'dan ya da dosyalardan gelir. Silmeden önce diğer kopyanın yerinde olduğu veya hook'un gerçekten engellediği kontrol edilir.
+- Bütün bir dosya kalıcı olarak silinmez: güncel hali git'te yoksa `~/.claude/session-harvest/removed/` altına taşınır.
 - Tabloda en fazla 5 öneri olur. Şartları geçen diğerleri "Also passed" altında listelenir. "Kayda değer bir şey yok" da geçerli bir sonuçtur.
-- Güvenlik kuralı gevşeten öneriler ⚠ ile işaretlenir ve "hepsi" onayına girmez. Numarasını ayrıca yazman gerekir.
+- Güvenlik kuralı gevşeten veya bütün bir dosyayı silen öneriler ⚠ ile işaretlenir ve "hepsi" onayına girmez. Numarasını ayrıca yazman gerekir.
 
 ### Nereye yazılır?
 

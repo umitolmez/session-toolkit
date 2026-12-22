@@ -76,7 +76,9 @@ Take the first that fits:
    because skills with overlapping triggers compete.
 3. **Hook**: a rule that must always hold and that a script can check. Use this also
    when a written rule already exists and was still broken.
-4. **CLAUDE.md line**: a short fact or rule needed in nearly every session.
+4. **CLAUDE.md line**: a short fact or rule needed in nearly every session. Use the
+   project's CLAUDE.md if it is about this project only, and the global
+   `~/.claude/CLAUDE.md` if it holds in every project.
 5. **New skill**: a procedure or knowledge needed only sometimes.
 6. **New agent**: work that runs alone, reads a lot and returns a short result.
 
@@ -87,16 +89,18 @@ Write nothing yet, apart from `watch` lines in the ledger. Show, most useful fir
 | # | Type | Action | Name | When it triggers | Evidence from this session | Benefit |
 |---|---|---|---|---|---|---|
 
-Type is what the item is: Skill, Agent, Hook, Command, CLAUDE.md, Memory, or File for a
-script, config or README. Action is New, Update or Fix. Keep the two apart, and give the
-type in "Also passed" too.
+Type is what the item is: Skill, Agent, Hook, Command, CLAUDE.md (global), CLAUDE.md
+(project), Memory, or File for a script, config or README. Never write plain "CLAUDE.md",
+and never list a CLAUDE.md as File, also when it does not exist yet: global is
+`~/.claude/CLAUDE.md`, project is the one in the repo. Action is New, Update or Fix. Keep
+the two apart, and give the type in "Also passed" too.
 
 Benefit is High, Medium or Low, with a measured number only if the session has one.
 
 Below the table, for each number, give one or two lines with the exact content that
-would be added. Then "Also passed" if there is any, numbered on from the table so that
-the user can pick from it. Then a short "Not worth keeping" list with reasons, and your
-pick.
+would be added, and the full path of the file it goes into. Then "Also passed" if there
+is any, numbered on from the table so that the user can pick from it. Then a short "Not
+worth keeping" list with reasons, and your pick.
 
 Mark with ⚠ anything that loosens a safety rule, a permission or a guard hook, and say
 what would no longer be blocked. "All" does not cover ⚠ items: they need their

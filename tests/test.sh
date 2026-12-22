@@ -32,14 +32,12 @@ def queued(kind, text):
     return {"type": "attachment", "attachment": {
         "type": "queued_command", "commandMode": "prompt", "origin": {"kind": kind}, "prompt": text}}
 def make(name, cwd):
-    with open(f"{root}/cfg/projects/p/{name}.jsonl", "w") as f:
-        tool = {"type": "tool_use", "name": "Bash", "input": {"command": "export API_TOKEN=abc123 && ls"}}
-        for row in (
-            {"type": "user", "message": {"content": "no, not like that password=hunter2 https://bob:pw123@example.com"}},
-            {"type": "assistant", "message": {"content": [{"type": "text", "text": "ok"}, tool]}},
-            {"type": "user", "message": {"content": [{"type": "tool_result", "is_error": True, "content": "boom"}]}},
-        ):
-            f.write(json.dumps({**row, "cwd": cwd}) + "\n")
+    tool = {"type": "tool_use", "name": "Bash", "input": {"command": "export API_TOKEN=abc123 && ls"}}
+    add(name, *({**row, "cwd": cwd} for row in (
+        {"type": "user", "message": {"content": "no, not like that password=hunter2 https://bob:pw123@example.com"}},
+        {"type": "assistant", "message": {"content": [{"type": "text", "text": "ok"}, tool]}},
+        {"type": "user", "message": {"content": [{"type": "tool_result", "is_error": True, "content": "boom"}]}},
+    )))
 make("here", f"{root}/wt")
 make("elsewhere", f"{root}/other")
 add("here",

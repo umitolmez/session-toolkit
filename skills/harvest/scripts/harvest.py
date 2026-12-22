@@ -80,14 +80,8 @@ def blocks(item):
     return [b for b in content or [] if isinstance(b, dict)]
 
 
-def typed(text):
-    """Typed text without injected parts, or '' if it only changes a setting."""
-    text = re.sub(r"<system-reminder>.*?</system-reminder>", "", text, flags=re.S).strip()
-    return "" if text.split(None, 1)[:1] in ([name] for name in SETTINGS) else text
-
-
 def user_text(item):
-    """Text that the person typed, or '' for tool results and injected text."""
+    """Text that the person typed, or '' for tool results, injected text and settings commands."""
     queued = item.get("attachment")
     if item.get("type") == "attachment" and isinstance(queued, dict):
         # Typed while Claude was working. Other agents and notifications use the same type.
@@ -95,21 +89,18 @@ def user_text(item):
         if (queued.get("type") != "queued_command" or queued.get("commandMode") != "prompt"
                 or not isinstance(origin, dict) or origin.get("kind") != "human"):
             return ""
-        prompt = queued.get("prompt")
-        if isinstance(prompt, list):
-            prompt = "\n".join(b.get("text", "") for b in prompt if isinstance(b, dict))
-        return typed(str(prompt or ""))
-    if item.get("type") != "user" or item.get("isMeta") or item.get("isCompactSummary"):
+        item = {"message": {"content": queued.get("prompt")}}
+    elif item.get("type") != "user" or item.get("isMeta") or item.get("isCompactSummary"):
         return ""
     text = "\n".join(b.get("text", "") for b in blocks(item) if b.get("type") == "text")
-    text = typed(text)
+    text = re.sub(r"<system-reminder>.*?</system-reminder>", "", text, flags=re.S).strip()
     if text.startswith("<command-"):
         name = re.search(r"<command-name>(.*?)</command-name>", text, re.S)
         args = re.search(r"<command-args>(.*?)</command-args>", text, re.S)
-        if not name or not args or not args[1].strip() or name[1].strip() in SETTINGS:
-            return ""
-        return f"{name[1].strip()} {args[1].strip()}"
-    return "" if text.startswith(("<local-command", "<task-notification")) else text
+        text = f"{name[1].strip()} {args[1].strip()}" if name and args and args[1].strip() else ""
+    if text.startswith(("<local-command", "<task-notification")):
+        return ""
+    return "" if (text.split(None, 1) or [""])[0] in SETTINGS else text
 
 
 def result_text(block):
@@ -127,6 +118,11 @@ def text_answers(body):
     return dict(re.findall(r'"(.*?)"="(.*?)"(?=, "|$)', body, re.S))
 
 
+def reply(topic, text, shown=()):
+    """One reply, hidden if its topic is a secret, unless it is one of the texts in `shown`."""
+    return "[REDACTED]" if SECRET_TOPIC.search(topic) and text not in shown else cut(text, 1200)
+
+
 def replies(item, block, tool):
     """What the person answered in a question box, a plan approval or a refusal."""
     body = result_text(block)
@@ -142,9 +138,8 @@ def replies(item, block, tool):
     answers, notes = result.get("answers"), result.get("annotations")
     if not isinstance(answers, dict) or not answers:    # some transcripts keep only the text
         answers = text_answers(body)
-        if not answers:
-            hidden = "[REDACTED]" if SECRET_TOPIC.search(body) else cut(body, 1200)
-            return [hidden] if body else []
+    if not answers:
+        return [reply(body, body)] if body else []
     options = {o.get("label") for q in result.get("questions") or [] if isinstance(q, dict)
                for o in q.get("options") or [] if isinstance(o, dict)}
     out = []
@@ -155,11 +150,9 @@ def replies(item, block, tool):
             if not note:
                 continue
             answer = "[no option chosen]"
-        elif SECRET_TOPIC.search(question) and answer not in options:
-            answer = "[REDACTED]"
-        if note:
-            note = "[REDACTED]" if SECRET_TOPIC.search(question) else cut(note, 1200)
-        out.append(f"(asked: {cut(question, 200)}) {cut(answer, 1200)}" + (f" (note: {note})" if note else ""))
+        else:
+            answer = reply(question, answer, options)
+        out.append(f"(asked: {cut(question, 200)}) {answer}" + (f" (note: {reply(question, note)})" if note else ""))
     return out
 
 

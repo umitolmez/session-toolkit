@@ -136,6 +136,7 @@ changed description, name two prompts that should trigger it and one that should
 - Log each decision:
   `log <approved|rejected|watch> "<name>" "<one-line reason>"`
   Log `rejected` only for what the user turned down, not for what they left unanswered.
-- Run `reviewed <session_id>` for each session you reviewed; for the current one the id
-  is `${CLAUDE_SESSION_ID}`. Do this also when nothing was worth keeping.
+- Mark each session you reviewed, also when nothing was worth keeping. For a past one run
+  `reviewed <session_id> <n>`, where `<n>` is the entry its digest says it read up to.
+  For the current one run `reviewed ${CLAUDE_SESSION_ID}`.
 - Finish with the list of changed files, one line each.

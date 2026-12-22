@@ -42,7 +42,23 @@ R=$(h recent)
 has "$R" "[reviewed" "a reviewed session is marked"
 hasnt "$R" "new prompts since" "a reviewed session without new prompts says so"
 echo '{"type":"user","message":{"content":"one more thing"}}' >>"$T/cfg/projects/p/here.jsonl"
-has "$(h recent)" "1 new prompts since" "new prompts after a review are counted"
+has "$(h recent)" "1 new prompt since" "a new prompt after a review is counted"
+
+N=$(h digest here | sed -n 's/^Read up to entry \([0-9]*\)\.$/\1/p')
+echo '{"type":"user","message":{"content":"typed during the review"}}' >>"$T/cfg/projects/p/here.jsonl"
+h reviewed here "$N" >/dev/null
+has "$(h recent)" "1 new prompt since" "a prompt typed after the digest is not marked as reviewed"
+if h reviewed here abc >/dev/null 2>&1; then echo "FAIL: a wrong entry number is accepted"; exit 1; fi
+echo "ok: a wrong entry number is refused"
+
+h reviewed here >/dev/null
+for i in $(seq 1 11); do
+  sed 's/not like that/session '"$i"' /' "$T/cfg/projects/p/here.jsonl" >"$T/cfg/projects/p/extra$i.jsonl"
+  touch -t "2020010100$(printf %02d "$i")" "$T/cfg/projects/p/extra$i.jsonl"
+done
+for i in $(seq 2 11); do h reviewed "extra$i" >/dev/null; done
+has "$(h recent)" "extra1 " "reviewed sessions do not push an unreviewed one off the list"
+rm "$T"/cfg/projects/p/extra*.jsonl
 has "$(h ledger)" "No earlier decisions." "reviewed sessions are not listed as decisions"
 
 D=$(h digest here)

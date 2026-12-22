@@ -56,6 +56,19 @@ claude plugin uninstall session-toolkit@umitolmez
 claude plugin marketplace remove umitolmez
 ```
 
+## Güncelleme
+
+Bu marketplace için otomatik güncelleme varsayılan olarak kapalıdır. Açmak için Claude Code'da `/plugin` yaz, **Marketplaces** bölümünden `umitolmez` seç ve otomatik güncellemeyi aç.
+
+Elle güncellemek için:
+
+```
+claude plugin marketplace update umitolmez
+claude plugin update session-toolkit@umitolmez
+```
+
+Sonra `/reload-plugins` yaz ya da yeni bir session aç. Önemli değişikliklerden haberdar olmak için GitHub'da bu repo'da Watch menüsünden **Releases** seç.
+
 ## Kullanım
 
 | Komut | Ne yapar? |

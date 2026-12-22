@@ -56,6 +56,19 @@ claude plugin uninstall session-toolkit@umitolmez
 claude plugin marketplace remove umitolmez
 ```
 
+## Update
+
+Auto-update is off by default for this marketplace. To turn it on, run `/plugin` in Claude Code, open **Marketplaces**, select `umitolmez` and turn on auto-update.
+
+To update by hand:
+
+```
+claude plugin marketplace update umitolmez
+claude plugin update session-toolkit@umitolmez
+```
+
+Then run `/reload-plugins`, or start a new session. To hear about important changes, watch this repository on GitHub and choose **Releases**.
+
 ## Use
 
 | Command | What it does |

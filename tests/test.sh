@@ -47,7 +47,20 @@ add("here",
     result("q1", "long text", toolUseResult={"answers": {
         "Which one?": "the blue one token=ans456", "And this?": "[User did not answer this question]"}}),
     call("q2", "AskUserQuestion"),
-    result("q2", 'The user answered: "Old one?"="keep the old format", "Skip?"="[User did not answer this question]". Read on.'),
+    result("q2", 'The user answered: "Old one?"="keep the old format", "Skip?"="[User did not answer this question]". Read the answers carefully.'),
+    call("q3", "AskUserQuestion"),
+    result("q3", "x", toolUseResult={
+        "questions": [{"question": "Which token format?", "options": [{"label": "short format"}]}],
+        "answers": {"What is the DB password?": "barevalue1", "Which token format?": "short format",
+                    "Where?": "everywhere"},
+        "annotations": {"Where?": {"notes": "only on staging"}}}),
+    call("q4", "AskUserQuestion"),
+    result("q4", 'Your questions have been answered: "How?"="use "foo". Then drop the rest". You can now continue with these answers in mind.'),
+    call("q5", "AskUserQuestion"),
+    result("q5", "a reply without pairs", toolUseResult={"answers": {}}),
+    call("p2", "ExitPlanMode"), result("p2", "User has approved your plan. Start."),
+    call("p3", "ExitPlanMode"), result("p3", "Plan is waiting for review"),
+    queued("human", "/model queued-model"), queued("human", "<system-reminder>injected</system-reminder>also check the logs"),
     call("p1", "ExitPlanMode"),
     result("p1", "The user doesn't want to proceed with this tool use. To tell you how to proceed, "
                  "the user said:\nskip the login step", True),
@@ -69,6 +82,15 @@ hasnt "$D" "hunter2|pw123|abc123" "the digest hides secrets"
 has "$D" "the blue one" "the digest shows answers from question boxes"
 has "$D" "(asked: Old one?) keep the old format" "the digest reads answers that are stored only as text"
 hasnt "$D" "ans456" "the digest hides secrets in answers"
+hasnt "$D" "barevalue1" "the digest hides the answer to a question about a secret"
+has "$D" "(asked: Which token format?) short format" "a chosen option is kept, also when the question names a token"
+has "$D" "everywhere (note: only on staging)" "the digest shows notes added to an answer"
+has "$D" 'use "foo". Then drop the rest' "an answer with quotes inside is not cut"
+has "$D" "a reply without pairs" "a reply is shown when the answers are empty"
+has "$D" "(approved the plan)" "the digest shows an approved plan"
+has "$D" "(plan result) Plan is waiting for review" "another plan result is not shown as approved"
+hasnt "$D" "queued-model|injected" "text typed while Claude worked is filtered like other text"
+has "$D" "also check the logs" "the rest of filtered text is kept"
 hasnt "$D" "User did not answer" "the digest leaves out unanswered questions"
 has "$D" "(refused ExitPlanMode) skip the login step" "the digest shows why a plan was refused"
 has "$D" "/code-review only the auth folder" "the digest shows text typed after a command"

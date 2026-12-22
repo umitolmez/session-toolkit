@@ -24,6 +24,10 @@ SCAN = 60    # newest transcripts that `recent` looks at
 SHOW = 10    # sessions that `recent` prints
 SETTINGS = ("/model", "/effort")    # commands whose arguments say nothing about the work
 REFUSED = "The user doesn't want to proceed"
+APPROVED = "User has approved your plan"
+# A question about a secret: the answer can be a bare value that SECRET does not recognize.
+SECRET_TOPIC = re.compile(r"(?i)passw|passphrase|\bpwd\b|token|secret|credential|private key"
+                          r"|api[\s_-]?key|\bpin\b|parola|[şs][iİ]fre|anahtar")
 
 SECRET = re.compile(
     r"(?i)(-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)"
@@ -76,6 +80,12 @@ def blocks(item):
     return [b for b in content or [] if isinstance(b, dict)]
 
 
+def typed(text):
+    """Typed text without injected parts, or '' if it only changes a setting."""
+    text = re.sub(r"<system-reminder>.*?</system-reminder>", "", text, flags=re.S).strip()
+    return "" if text.split(None, 1)[:1] in ([name] for name in SETTINGS) else text
+
+
 def user_text(item):
     """Text that the person typed, or '' for tool results and injected text."""
     queued = item.get("attachment")
@@ -88,11 +98,11 @@ def user_text(item):
         prompt = queued.get("prompt")
         if isinstance(prompt, list):
             prompt = "\n".join(b.get("text", "") for b in prompt if isinstance(b, dict))
-        return str(prompt or "").strip()
+        return typed(str(prompt or ""))
     if item.get("type") != "user" or item.get("isMeta") or item.get("isCompactSummary"):
         return ""
     text = "\n".join(b.get("text", "") for b in blocks(item) if b.get("type") == "text")
-    text = re.sub(r"<system-reminder>.*?</system-reminder>", "", text, flags=re.S).strip()
+    text = typed(text)
     if text.startswith("<command-"):
         name = re.search(r"<command-name>(.*?)</command-name>", text, re.S)
         args = re.search(r"<command-args>(.*?)</command-args>", text, re.S)
@@ -109,6 +119,14 @@ def result_text(block):
     return str(body or "")
 
 
+def text_answers(body):
+    """Question and answer pairs from the text form, or {} if it cannot be read safely."""
+    body = re.sub(r'"\. (?:You can now continue|Read the answers carefully)[^"]*$', '"', body.strip())
+    if not body.endswith('"'):
+        return {}
+    return dict(re.findall(r'"(.*?)"="(.*?)"(?=, "|$)', body, re.S))
+
+
 def replies(item, block, tool):
     """What the person answered in a question box, a plan approval or a refusal."""
     body = result_text(block)
@@ -116,17 +134,33 @@ def replies(item, block, tool):
         said = body.partition("the user said:")[2].strip() if body.startswith(REFUSED) else ""
         return [f"(refused {tool}) {cut(said, 1200)}"] if said else []
     if tool == "ExitPlanMode":
-        return ["(approved the plan)"]
+        return ["(approved the plan)" if body.startswith(APPROVED) else "(plan result) " + cut(body, 1200)]
     if tool != "AskUserQuestion":
         return []
     result = item.get("toolUseResult")
-    answers = result.get("answers") if isinstance(result, dict) else None
-    if not isinstance(answers, dict):    # some transcripts keep only the text
-        answers = dict(re.findall(r'"(.*?)"="(.*?)"(?=, "|\.\s|\.?$)', body, re.S))
+    result = result if isinstance(result, dict) else {}
+    answers, notes = result.get("answers"), result.get("annotations")
+    if not isinstance(answers, dict) or not answers:    # some transcripts keep only the text
+        answers = text_answers(body)
         if not answers:
-            return [cut(body, 1200)] if body else []
-    return [f"(asked: {cut(question, 200)}) {cut(answer, 1200)}" for question, answer in answers.items()
-            if not str(answer).startswith("[User did not answer")]
+            hidden = "[REDACTED]" if SECRET_TOPIC.search(body) else cut(body, 1200)
+            return [hidden] if body else []
+    options = {o.get("label") for q in result.get("questions") or [] if isinstance(q, dict)
+               for o in q.get("options") or [] if isinstance(o, dict)}
+    out = []
+    for question, answer in answers.items():
+        note = notes.get(question) if isinstance(notes, dict) else None
+        note = note.get("notes") if isinstance(note, dict) else None
+        if str(answer).startswith("[User did not answer"):
+            if not note:
+                continue
+            answer = "[no option chosen]"
+        elif SECRET_TOPIC.search(question) and answer not in options:
+            answer = "[REDACTED]"
+        if note:
+            note = "[REDACTED]" if SECRET_TOPIC.search(question) else cut(note, 1200)
+        out.append(f"(asked: {cut(question, 200)}) {cut(answer, 1200)}" + (f" (note: {note})" if note else ""))
+    return out
 
 
 def cmd_ledger():

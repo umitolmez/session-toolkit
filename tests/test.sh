@@ -17,6 +17,20 @@ git -C "$T/repo" worktree add -q "$T/wt" 2>/dev/null
 python3 - "$T" <<'PY'
 import json, sys
 root = sys.argv[1]
+def add(name, *rows):
+    with open(f"{root}/cfg/projects/p/{name}.jsonl", "a") as f:
+        f.writelines(json.dumps(row) + "\n" for row in rows)
+def call(id, name):
+    return {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": id, "name": name, "input": {}}]}}
+def result(id, text, error=False, **extra):
+    return {"type": "user", "message": {"content": [
+        {"type": "tool_result", "tool_use_id": id, "is_error": error, "content": text}]}, **extra}
+def command(name, args):
+    return {"type": "user", "message": {"content":
+        f"<command-message>x</command-message>\n<command-name>{name}</command-name>\n<command-args>{args}</command-args>"}}
+def queued(kind, text):
+    return {"type": "attachment", "attachment": {
+        "type": "queued_command", "commandMode": "prompt", "origin": {"kind": kind}, "prompt": text}}
 def make(name, cwd):
     with open(f"{root}/cfg/projects/p/{name}.jsonl", "w") as f:
         tool = {"type": "tool_use", "name": "Bash", "input": {"command": "export API_TOKEN=abc123 && ls"}}
@@ -28,6 +42,17 @@ def make(name, cwd):
             f.write(json.dumps({**row, "cwd": cwd}) + "\n")
 make("here", f"{root}/wt")
 make("elsewhere", f"{root}/other")
+add("here",
+    call("q1", "AskUserQuestion"),
+    result("q1", "long text", toolUseResult={"answers": {
+        "Which one?": "the blue one token=ans456", "And this?": "[User did not answer this question]"}}),
+    call("q2", "AskUserQuestion"),
+    result("q2", 'The user answered: "Old one?"="keep the old format", "Skip?"="[User did not answer this question]". Read on.'),
+    call("p1", "ExitPlanMode"),
+    result("p1", "The user doesn't want to proceed with this tool use. To tell you how to proceed, "
+                 "the user said:\nskip the login step", True),
+    command("/code-review", "only the auth folder"), command("/model", "some-model"),
+    queued("human", "stop, leave that file"), queued("peer", "message from an agent"))
 PY
 
 cd "$T/repo"
@@ -40,6 +65,16 @@ D=$(h digest here)
 has "$D" "not like that" "the digest shows what the user said"
 has "$D" "boom" "the digest shows errors"
 hasnt "$D" "hunter2|pw123|abc123" "the digest hides secrets"
+
+has "$D" "the blue one" "the digest shows answers from question boxes"
+has "$D" "(asked: Old one?) keep the old format" "the digest reads answers that are stored only as text"
+hasnt "$D" "ans456" "the digest hides secrets in answers"
+hasnt "$D" "User did not answer" "the digest leaves out unanswered questions"
+has "$D" "(refused ExitPlanMode) skip the login step" "the digest shows why a plan was refused"
+has "$D" "/code-review only the auth folder" "the digest shows text typed after a command"
+hasnt "$D" "some-model" "the digest leaves out model changes"
+has "$D" "stop, leave that file" "the digest shows text typed while Claude worked"
+hasnt "$D" "message from an agent" "the digest leaves out messages from other agents"
 
 h log rejected "some-skill" "password=hunter2" >/dev/null
 L=$(h ledger)

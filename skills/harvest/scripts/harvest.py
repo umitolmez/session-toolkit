@@ -22,6 +22,8 @@ LEDGER = CLAUDE / "session-harvest" / "ledger.jsonl"
 DIGEST_CHARS = 40000
 SCAN = 60    # newest transcripts that `recent` looks at
 SHOW = 10    # sessions that `recent` prints
+SETTINGS = ("/model", "/effort")    # commands whose arguments say nothing about the work
+REFUSED = "The user doesn't want to proceed"
 
 SECRET = re.compile(
     r"(?i)(-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)"
@@ -76,11 +78,55 @@ def blocks(item):
 
 def user_text(item):
     """Text that the person typed, or '' for tool results and injected text."""
+    queued = item.get("attachment")
+    if item.get("type") == "attachment" and isinstance(queued, dict):
+        # Typed while Claude was working. Other agents and notifications use the same type.
+        origin = queued.get("origin") or {"kind": "human"}
+        if (queued.get("type") != "queued_command" or queued.get("commandMode") != "prompt"
+                or not isinstance(origin, dict) or origin.get("kind") != "human"):
+            return ""
+        prompt = queued.get("prompt")
+        if isinstance(prompt, list):
+            prompt = "\n".join(b.get("text", "") for b in prompt if isinstance(b, dict))
+        return str(prompt or "").strip()
     if item.get("type") != "user" or item.get("isMeta") or item.get("isCompactSummary"):
         return ""
     text = "\n".join(b.get("text", "") for b in blocks(item) if b.get("type") == "text")
     text = re.sub(r"<system-reminder>.*?</system-reminder>", "", text, flags=re.S).strip()
-    return "" if text.startswith(("<local-command", "<command-", "<task-notification")) else text
+    if text.startswith("<command-"):
+        name = re.search(r"<command-name>(.*?)</command-name>", text, re.S)
+        args = re.search(r"<command-args>(.*?)</command-args>", text, re.S)
+        if not name or not args or not args[1].strip() or name[1].strip() in SETTINGS:
+            return ""
+        return f"{name[1].strip()} {args[1].strip()}"
+    return "" if text.startswith(("<local-command", "<task-notification")) else text
+
+
+def result_text(block):
+    body = block.get("content")
+    if isinstance(body, list):
+        body = " ".join(x.get("text", "") for x in body if isinstance(x, dict))
+    return str(body or "")
+
+
+def replies(item, block, tool):
+    """What the person answered in a question box, a plan approval or a refusal."""
+    body = result_text(block)
+    if block.get("is_error"):
+        said = body.partition("the user said:")[2].strip() if body.startswith(REFUSED) else ""
+        return [f"(refused {tool}) {cut(said, 1200)}"] if said else []
+    if tool == "ExitPlanMode":
+        return ["(approved the plan)"]
+    if tool != "AskUserQuestion":
+        return []
+    result = item.get("toolUseResult")
+    answers = result.get("answers") if isinstance(result, dict) else None
+    if not isinstance(answers, dict):    # some transcripts keep only the text
+        answers = dict(re.findall(r'"(.*?)"="(.*?)"(?=, "|\.\s|\.?$)', body, re.S))
+        if not answers:
+            return [cut(body, 1200)] if body else []
+    return [f"(asked: {cut(question, 200)}) {cut(answer, 1200)}" for question, answer in answers.items()
+            if not str(answer).startswith("[User did not answer")]
 
 
 def cmd_ledger():
@@ -136,6 +182,7 @@ def cmd_digest(sid):
     if not path:
         sys.exit("Transcript not found.")
     out = []
+    tools = {}
     for item in entries(path):
         text = user_text(item)
         if text:
@@ -143,15 +190,16 @@ def cmd_digest(sid):
         for b in blocks(item):
             kind = b.get("type")
             if kind == "tool_use":
+                tools[b.get("id")] = b.get("name")
                 arg = b.get("input") or {}
                 brief = next((arg[k] for k in ("command", "file_path", "skill", "description", "pattern")
                               if arg.get(k)), "")
                 out.append(f"  tool {b.get('name')}: {cut(brief, 220)}")
-            elif kind == "tool_result" and b.get("is_error"):
-                body = b.get("content")
-                if isinstance(body, list):
-                    body = " ".join(x.get("text", "") for x in body if isinstance(x, dict))
-                out.append("  ERROR: " + cut(body, 500))
+            elif kind == "tool_result":
+                said = replies(item, b, tools.get(b.get("tool_use_id")))
+                out.extend("\nUSER " + line for line in said)
+                if b.get("is_error") and not said:
+                    out.append("  ERROR: " + cut(result_text(b), 500))
             elif kind == "text" and item.get("type") == "assistant":
                 out.append("CLAUDE: " + cut(b.get("text", ""), 400))
     text = "\n".join(out)

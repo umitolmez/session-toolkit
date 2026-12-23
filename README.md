@@ -40,6 +40,8 @@ Nothing runs on its own: there are no hooks and nothing is added to your setting
 
 The first that fits: fix the source, update something that exists, a hook, a line in CLAUDE.md, a new skill, a new agent. Updates come before new files, because skills with overlapping triggers compete with each other.
 
+New items go in the project by default. An item is proposed as global (`~/.claude/`) only if it is about you or your machine, if you asked for it everywhere, or if the same problem came up in another project. Every proposal shows its scope, a new global one also says why, and you can change it.
+
 ## Install
 
 You need Python 3.9 or later and git. There are no other dependencies.
@@ -85,7 +87,7 @@ If Anthropic's `skill-creator` skill is available, new skills and large rewrites
 ## Privacy
 
 - The script runs locally, with no network access and no model calls.
-- Decisions, and the ids of reviewed sessions, are stored in `~/.claude/session-harvest/ledger.jsonl`.
+- Decisions, and the ids of reviewed sessions, are stored in `~/.claude/session-harvest/ledger.jsonl`. What you approved or put on the watch list in one project is also shown to Claude when you run `harvest` in another.
 - `past` reads the transcripts that Claude Code keeps on your machine. The list and the digests are given to Claude in your current session. Common password and token patterns are removed first. This is best effort, so do not rely on it for secrets.
 
 ## Status

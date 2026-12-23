@@ -4,7 +4,7 @@
 Local only: no network, no model calls, no hooks.
 Decisions are kept in ~/.claude/session-harvest/ledger.jsonl.
 
-  ledger                     earlier decisions for this project
+  ledger                     earlier decisions for this project, and what others approved or watched
   log <status> <name> <why>  record a decision: approved, rejected or watch
   recent                     latest sessions of this project, and which were reviewed
   reviewed <session_id> [n]  mark a session as reviewed, up to entry n (default: all of it)
@@ -159,9 +159,16 @@ def replies(item, block, tool):
 
 def cmd_ledger():
     here = project(os.getcwd())
-    rows = [r for r in ledger_rows() if r.get("project") == here and r.get("status") != "reviewed"]
+    decisions = [r for r in ledger_rows() if r.get("status") != "reviewed"]
+    rows = [r for r in decisions if r.get("project") == here]
+    others = [r for r in decisions if r.get("project") != here and r["status"] in ("approved", "watch")]
     print("\n".join(f"{r['date']}  {r['status']:<8}  {r['name']}: {r['why']}" for r in rows[-60:])
           or "No earlier decisions.")
+    if others:
+        print("\nOther projects:")
+        for r in others[-30:]:
+            name = os.path.basename(r.get("project") or "") or "unknown"
+            print(cut(f"{r['date']}  {r['status']:<8}  [{name}] {r['name']}: {r['why']}", 450))
 
 
 def transcript(sid):

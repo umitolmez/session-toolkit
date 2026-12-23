@@ -125,6 +125,15 @@ h log rejected "some-skill" "password=hunter2" >/dev/null
 L=$(h ledger)
 has "$L" "some-skill" "decisions are remembered"
 hasnt "$L" "hunter2" "the ledger hides secrets"
+hasnt "$L" "Other projects" "no section for other projects when they have no decisions"
+(cd "$T/other" && h log watch "shared-problem" "seen in other" && h log rejected "their-reject" "no") >/dev/null
+L=$(h ledger)
+has "$L" "[other] shared-problem: seen in other" "a watch item of another project is listed with its project"
+hasnt "$L" "their-reject" "what another project rejected is not listed"
+echo '{"date":"2026-01-01","project":"/x/old","status":"approved","name":"old-row","why":"password=hunter3"}' >>"$CLAUDE_CONFIG_DIR/session-harvest/ledger.jsonl"
+L=$(h ledger)
+has "$L" "[old] old-row" "an approved item of another project is listed"
+hasnt "$L" "hunter3" "decisions of other projects hide secrets"
 if h log maybe x y >/dev/null 2>&1; then echo "FAIL: a wrong status is accepted"; exit 1; fi
 echo "ok: a wrong status is refused"
 echo "All tests passed."

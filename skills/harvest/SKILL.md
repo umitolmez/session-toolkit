@@ -144,7 +144,8 @@ Give the type, the scope and this reason in "Also passed" too.
 Benefit is High, Medium or Low, with a measured number only if the session has one.
 
 Below the table, for each number, give one or two lines with the exact content that
-would be added or removed, and the full path of the file. For a removal, also give the
+would be added or removed, and the full path of the file. For a skill that needs extra
+files (step 6), list each one with its path and what it is for. For a removal, also give the
 full evidence from step 3. Then "Also passed" if there is any, numbered on from the table so
 that the user can pick from it. Then a short "Not worth keeping" list with reasons, and
 your pick.
@@ -174,8 +175,8 @@ the scope of a number.
   keep its folder path there so that names do not clash, and tell the user where it is.
   For a hook, remove its settings entry first.
 - New skill, or a large rewrite of one: if the `skill-creator` skill is available, use it
-  to write the skill. Give it the approved content and the evidence, so that it does not
-  interview the user again. Do not run its evals unless the user agrees: they cost
+  to write the skill. Give it the approved content, the approved list of extra files and
+  the evidence, so that it does not interview the user again. Do not run its evals unless the user agrees: they cost
   tokens and can start real builds or test runs. If it is not available, write the skill
   yourself by the rules below.
 - Small update, agent, hook or CLAUDE.md line: edit it directly.
@@ -183,6 +184,12 @@ the scope of a number.
   not to use it if another skill is close.
 - Body: the steps, then a "Watch out" section with the real mistakes (symptom, cause,
   fix), the "Did not work" notes, and the "Check" that proves it worked. Keep it short.
+- Extra files in a skill: most skills need only `SKILL.md`. Add a file only if one of these
+  fits, never an empty folder, and name it in `SKILL.md` with when to run, read or copy it:
+  - `scripts/`: the same commands would be typed again each time. Test the script once,
+    without changing anything real; if that is not possible, mark it "unverified".
+  - `references/`: long detail that only some uses of the skill need.
+  - `assets/`: a template or file that is copied and filled in.
 - Hook: test it by giving its script one sample input that must be blocked and one that
   must pass; do not run the real commands. Show both results.
 - Never write passwords, tokens, personal data or URLs with credentials. Write where

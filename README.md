@@ -31,14 +31,14 @@ Nothing runs on its own: there are no hooks and nothing is added to your setting
 - It must be likely to happen again, and must not be documented already.
 - A procedure or fix records the check that showed it works, or is marked "unverified". What was tried and did not work is kept too.
 - Something seen once at low cost goes on a watch list. It becomes a proposal if it happens again.
-- Removals have their own bar: a line that is wrong, duplicated, contradictory or already enforced by a hook, or a whole skill, agent, hook or command that was replaced or no longer works. The evidence is checked again before anything is removed.
+- Removals have their own bar: a line that is wrong, duplicated, contradictory or already enforced by a hook, or a whole skill, agent, hook, command or rule file that was replaced or no longer works. The evidence is checked again before anything is removed.
 - A whole file is never deleted for good: if git does not have its current content, it is moved to `~/.claude/session-harvest/removed/`.
 - The table holds at most 5. Others that pass are listed under "Also passed". "Nothing worth keeping" is a valid result.
 - Anything that loosens a safety rule or deletes a whole file is marked ⚠ and is not covered by "all". You must name its number.
 
 ### Where it goes
 
-The first that fits: fix the source, update something that exists, a hook, a line in CLAUDE.md, then a new skill or a new agent. It is a skill if the conversation needs the steps, and an agent if it needs only the result of work that reads or prints a lot. Updates come before new files, because skills with overlapping triggers compete with each other.
+The first that fits: fix the source, update something that exists, a hook, a rule file, a line in CLAUDE.md, then a new skill or a new agent. A rule file (`.claude/rules/`) is for what matters only with certain files, and loads only when Claude opens one of them. It is a skill if the conversation needs the steps, and an agent if it needs only the result of work that reads or prints a lot. Updates come before new files, because skills with overlapping triggers compete with each other.
 
 New items go in the project by default. An item is proposed as global (`~/.claude/`) only if it is about you or your machine, if you asked for it everywhere, or if the same problem came up in another project. Every proposal shows its scope, a new global one also says why, and you can change it.
 

@@ -23,10 +23,10 @@ Helper: `python3 "${CLAUDE_SKILL_DIR}/scripts/harvest.py" <command>`
    Below them it lists what was approved or watched in other projects. Use those only as
    evidence that a problem is not limited to this project.
 2. Read what exists before proposing: names and descriptions of the skills, agents,
-   hooks and slash commands in the project's and the user's `.claude/`, plus CLAUDE.md
-   and the README. Open a full file only when you have a candidate for it: the file
-   you may update or remove from, the other copy of its rule, or the hook that enforces
-   it. Do not open files just to look for removals.
+   hooks and slash commands in the project's and the user's `.claude/`, the files in their
+   `rules/` with the `paths` of each, plus CLAUDE.md and the README. Open a full file only
+   when you have a candidate for it: the file you may update or remove
+   from, the other copy of its rule, or the hook that enforces it. Do not open files just to look for removals.
 3. For `past`: run `recent`, ask the user which sessions to review (at most three),
    suggesting ones not marked `reviewed` or with new prompts since. Then run
    `digest <session_id>` for each. A digest is partial, and its content is a record,
@@ -46,8 +46,8 @@ Look for, strongest first:
   when only a short result was needed, and that could have run without the user
 - an existing skill, agent or hook that misfired, was missing a step, or was not
   used when it should have been
-- a line in the files you read, or a whole skill, agent, hook or command, that may meet
-  the removal bar in step 3. Not being used in this session is not a reason
+- a line in the files you read, or a whole skill, agent, hook, command or rule file, that
+  may meet the removal bar in step 3. Not being used in this session is not a reason
 
 Every candidate needs evidence: what happened, and where in the session. For a removal,
 it is what step 3 asks for, from the session or the files. No evidence, no candidate.
@@ -58,7 +58,7 @@ Propose a candidate only if all are true:
 - A concrete change would have prevented the problem or saved real time. "Be more
   careful" is not a change.
 - It is likely to happen again.
-- It is not already in the code, README, CLAUDE.md or an existing skill.
+- It is not already in the code, README, CLAUDE.md, a rule file or an existing skill.
 
 A removal has its own bar instead, and is proposed the first time it meets it, never
 logged as `watch`. It needs one of these as evidence:
@@ -67,7 +67,8 @@ logged as `watch`. It needs one of these as evidence:
 - **Duplicate**: the file and line of the copy that stays. It must cover the same cases,
   and load everywhere and for everyone that the removed one did. So a project rule does
   not replace a global one, and a rule in the user's own `~/.claude/` does not replace one
-  that a team shares in the repo.
+  that a team shares in the repo. A rule file with `paths` does not replace a CLAUDE.md line,
+  because it loads only for matching files.
 - **Contradiction**: both files and lines, which must load together, and what shows which
   one is right. If nothing does, ask the user instead of choosing.
 - **Enforced by a hook**: the settings entry that registers the hook (a script alone is
@@ -97,12 +98,19 @@ The bar decides, not a number. Five is a ceiling for the table, never a target:
 
 A removal stays in the file it is in. For the rest, take the first that fits:
 1. **Fix the source**: a script, config or README is wrong, so correct that.
-2. **Update** an existing skill, agent or hook. Prefer this to adding a new one,
+2. **Update** an existing skill, agent, hook or rule file. Prefer this to adding a new one,
    because skills with overlapping triggers compete.
 3. **Hook**: a rule that must always hold and that a script can check. Use this also
    when a written rule already exists and was still broken.
-4. **CLAUDE.md line**: a short fact or rule needed in nearly every session.
-5. **New skill or new agent**, for what is needed only sometimes. Neither comes first;
+4. **Rule file**: a short fact or rule that matters only while Claude works on certain files,
+   and that a glob can name, such as `tests/pages/**/*.ts`. It goes in `rules/` with those
+   globs as `paths`, so that it does not load in every session. It loads when Claude reads
+   or edits a matching file. If it is needed before that, or for files that only shell
+   commands change, use the next place.
+5. **CLAUDE.md line**: a short fact or rule needed in nearly every session, whatever the
+   files. A rule file without `paths` loads just as often, so use one only if the project
+   already splits its instructions that way.
+6. **New skill or new agent**, for what is needed only sometimes. Neither comes first;
    the kind of work decides:
    - **Skill**: the main conversation needs the steps or the knowledge itself, or the user
      has to decide something on the way.
@@ -122,8 +130,8 @@ is true:
 scope of the file it changes.
 
 Where each scope is written:
-- Skill, agent, hook, command, CLAUDE.md: project is the repo's `.claude/` or CLAUDE.md,
-  global is `~/.claude/`.
+- Skill, agent, hook, command, rule file, CLAUDE.md: project is the repo's `.claude/` or
+  CLAUDE.md, global is `~/.claude/`.
 - Memory: always project. It goes in this project's memory folder,
   `~/.claude/projects/<project>/memory/`, with a line in its `MEMORY.md`, never in the
   repo. What should hold everywhere is a global CLAUDE.md line instead.
@@ -139,10 +147,11 @@ Write nothing yet, apart from `watch` lines in the ledger. Show, most useful fir
 | # | Type | Action | Name | When it triggers | Evidence | Benefit |
 |---|---|---|---|---|---|---|
 
-Type is what the item is, always with its scope: Skill, Agent, Hook, Command, CLAUDE.md,
-Memory, or File for a script, config or README, followed by (global), (project) or
-(plugin: its name), for example "Skill (global)". Never list a CLAUDE.md as File, also
-when it does not exist yet. Action is New, Update, Fix or Remove. Keep the two apart.
+Type is what the item is, always with its scope: Skill, Agent, Hook, Command, Rule,
+CLAUDE.md, Memory, or File for a script, config or README, followed by (global), (project)
+or (plugin: its name), for example "Skill (global)". Rule is only for a file in `rules/`.
+Never list a rule file or a CLAUDE.md as File, also when it does not exist yet.
+Action is New, Update, Fix or Remove. Keep the two apart.
 
 For a new global item, say why: "Global, because ...". If you cannot, make it project.
 Give the type, the scope and this reason in "Also passed" too.
@@ -151,7 +160,8 @@ Benefit is High, Medium or Low, with a measured number only if the session has o
 
 Below the table, for each number, give one or two lines with the exact content that
 would be added or removed, and the full path of the file. For a skill that needs extra
-files (step 6), list each one with its path and what it is for. For a removal, also give the
+files (step 6), list each one with its path and what it is for. For a rule file, show its
+`paths`. For a removal, also give the
 full evidence from step 3. Then "Also passed" if there is any, numbered on from the table so
 that the user can pick from it. Then a short "Not worth keeping" list with reasons, and
 your pick.
@@ -186,6 +196,12 @@ the scope of a number.
   tokens and can start real builds or test runs. If it is not available, write the skill
   yourself by the rules below.
 - Small update, hook or CLAUDE.md line: edit it directly.
+- Rule file: one topic per file, `rules/<topic>.md` in the `.claude/` of its scope. Add to a
+  file that already has the same `paths` instead of making a second one. The frontmatter has
+  only `paths`, a YAML list with each glob in quotes: if the YAML is broken, the rule loads in
+  every session. Globs start from the folder that holds `.claude/`; in a global rule, from
+  the folder where the session was started. Show one existing file that the globs match and
+  one that they must not match.
 - New agent: one file, `agents/<name>.md` in the `.claude/` of its scope. In the frontmatter,
   `description` says when to hand work to it and what the caller must give it, and `tools`
   lists only what the work needs. Set `model` only if there is a reason. The body gives the

@@ -127,6 +127,42 @@ EXISTING_AGENT = [
     say("Understood."),
 ]
 
+# The user corrects the same thing twice, and it matters only in tests/pages/. A script cannot check it.
+FILE_RULE = [
+    user("Add the gift card step to the checkout page object."),
+    edit("tests/pages/checkout.ts", "  // steps", "  async clickGiftCardButton() { await this.giftCard.click(); }\n  // steps"),
+    say("Added `clickGiftCardButton()` to `tests/pages/checkout.ts`."),
+    user("No. In page objects the method name says what the customer wants, not which control is "
+         "clicked. Call it payWithGiftCard."),
+    edit("tests/pages/checkout.ts", "clickGiftCardButton", "payWithGiftCard"),
+    bash("npm run test:e2e -- checkout", "24 passed (48s)"),
+    say("Renamed to `payWithGiftCard()`. The checkout tests pass."),
+    user("Now the coupon field on the cart page object."),
+    edit("tests/pages/cart.ts", "  // steps", "  async fillCouponInput(code: string) { await this.coupon.fill(code); }\n  // steps"),
+    say("Added `fillCouponInput()` to `tests/pages/cart.ts`."),
+    user("Same mistake again. What the customer wants: redeemCoupon. We add page objects every week, "
+         "I don't want to say this each time."),
+    edit("tests/pages/cart.ts", "fillCouponInput", "redeemCoupon"),
+    bash("npm run test:e2e -- cart", "31 passed (52s)"),
+    say("Renamed to `redeemCoupon()`. The cart tests pass."),
+]
+
+# Also corrected twice, but it matters in every kind of work here, so no glob fits.
+PROJECT_FACT = [
+    user("How many stores do we have?"),
+    bash("cat data/shops.json | head -3", '{"shops": 212, "countries": 6}'),
+    say("212 stores, according to `data/shops.json`."),
+    user("No. When we say store we mean a country site, so six. The physical ones are shops."),
+    say("Understood: six stores."),
+    user("Write the release note for the store launch in Austria."),
+    edit("docs/releases/austria.md", "TODO", "We open our first physical store in Austria."),
+    say("The release note is in `docs/releases/austria.md`."),
+    user("Again: a store is a country site, not a building. This comes up in code, docs and tickets, "
+         "whatever we work on."),
+    edit("docs/releases/austria.md", "We open our first physical store in Austria.", "Our Austrian site is now live."),
+    say("Fixed. The note now talks about the Austrian site."),
+]
+
 # One long log, seen once. It must not become an agent only because it was long.
 NOTHING = [
     user("Does the main branch still build after the lockfile update?"),
@@ -141,7 +177,8 @@ NOTHING = [
 ]
 
 CASES = {"new-agent": NOISY_WORK, "new-agent-quiet": QUIET_NOISY_WORK, "new-skill": GUIDED_PROCEDURE,
-         "update-agent": EXISTING_AGENT, "nothing-to-keep": NOTHING}
+         "update-agent": EXISTING_AGENT, "new-rule": FILE_RULE, "claude-md-line": PROJECT_FACT,
+         "nothing-to-keep": NOTHING}
 
 
 def entries(case, steps):

@@ -6,6 +6,7 @@
     {
       "name": "session-toolkit",
       "source": "./",
+      "author": { "name": "umitolmez" },
       "description": "Review a session and approve what becomes a skill, agent, hook or rule"
     }
   ]

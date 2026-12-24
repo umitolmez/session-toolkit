@@ -42,6 +42,8 @@ Look for, strongest first:
 - an error or wrong result, and the fix that worked
 - something that looked successful but was not
 - a multi-step procedure done more than once, or sure to come back
+- work that filled the conversation with output (long test runs, logs, many files read)
+  when only a short result was needed, and that could have run without the user
 - an existing skill, agent or hook that misfired, was missing a step, or was not
   used when it should have been
 - a line in the files you read, or a whole skill, agent, hook or command, that may meet
@@ -100,8 +102,12 @@ A removal stays in the file it is in. For the rest, take the first that fits:
 3. **Hook**: a rule that must always hold and that a script can check. Use this also
    when a written rule already exists and was still broken.
 4. **CLAUDE.md line**: a short fact or rule needed in nearly every session.
-5. **New skill**: a procedure or knowledge needed only sometimes.
-6. **New agent**: work that runs alone, reads a lot and returns a short result.
+5. **New skill or new agent**, for what is needed only sometimes. Neither comes first;
+   the kind of work decides:
+   - **Skill**: the main conversation needs the steps or the knowledge itself, or the user
+     has to decide something on the way.
+   - **Agent**: the main conversation needs only the result. The work runs alone from a
+     short brief, reads or prints a lot, and returns a short answer.
 
 Then choose the scope of anything new. The default is **project**: one session shows what
 this project needs, not what every project needs. Choose **global** only if one of these
@@ -179,8 +185,13 @@ the scope of a number.
   the evidence, so that it does not interview the user again. Do not run its evals unless the user agrees: they cost
   tokens and can start real builds or test runs. If it is not available, write the skill
   yourself by the rules below.
-- Small update, agent, hook or CLAUDE.md line: edit it directly.
-- Skill description: say when to use it, with words the user really types. Say when
+- Small update, hook or CLAUDE.md line: edit it directly.
+- New agent: one file, `agents/<name>.md` in the `.claude/` of its scope. In the frontmatter,
+  `description` says when to hand work to it and what the caller must give it, and `tools`
+  lists only what the work needs. Set `model` only if there is a reason. The body gives the
+  steps, what it must not do, and the exact form of the short result. It does not see the
+  conversation, so write down every path and command it needs.
+- Skill or agent description: say when to use it, with words the user really types. Say when
   not to use it if another skill is close.
 - Body: the steps, then a "Watch out" section with the real mistakes (symptom, cause,
   fix), the "Did not work" notes, and the "Check" that proves it worked. Keep it short.

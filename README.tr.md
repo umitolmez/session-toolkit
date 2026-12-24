@@ -38,7 +38,7 @@ Hiçbir şey kendiliğinden çalışmaz: hook yoktur, ayarlarına bir şey eklen
 
 ### Nereye yazılır?
 
-Sırayla ilk uyan yere: kaynağı düzelt, var olanı güncelle, hook, CLAUDE.md satırı, yeni skill, yeni agent. Güncelleme yeni dosyadan önce gelir, çünkü benzer durumlarda tetiklenen skill'ler birbiriyle çakışır.
+Sırayla ilk uyan yere: kaynağı düzelt, var olanı güncelle, hook, CLAUDE.md satırı, sonra yeni skill veya yeni agent. Adımlar konuşmanın içinde gerekiyorsa skill, çok okuyan ya da çok çıktı üreten bir işin yalnızca sonucu gerekiyorsa agent olur. Güncelleme yeni dosyadan önce gelir, çünkü benzer durumlarda tetiklenen skill'ler birbiriyle çakışır.
 
 Yeni öneriler varsayılan olarak projeye yazılır. Bir öneri ancak seninle ya da bilgisayarınla ilgiliyse, her yerde geçerli olmasını istediysen veya aynı sorun başka bir projede de çıktıysa global (`~/.claude/`) olur. Her öneride kapsam yazar, yeni global önerilerde nedeni de belirtilir ve kapsamı değiştirebilirsin.
 

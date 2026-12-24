@@ -17,8 +17,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # A pull request is checked out as a merge commit; its first parent is the base.
+          fetch-depth: 2
       - name: Run tests
         run: bash tests/test.sh
+      - name: Check that the version goes up
+        if: github.event_name == 'pull_request'
+        run: python3 tests/check_version.py HEAD^1
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code@2.1.358
       - name: Validate plugin

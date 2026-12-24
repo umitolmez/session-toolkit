@@ -136,4 +136,25 @@ has "$L" "[old] old-row" "an approved item of another project is listed"
 hasnt "$L" "hunter3" "decisions of other projects hide secrets"
 if h log maybe x y >/dev/null 2>&1; then echo "FAIL: a wrong status is accepted"; exit 1; fi
 echo "ok: a wrong status is refused"
+# check_version.py: a change to what users get needs a higher version.
+V="$T/version"
+git init -q "$V"
+mkdir -p "$V/.claude-plugin" "$V/skills"
+commit() { git -C "$V" add -A; git -C "$V" -c user.name=t -c user.email=t@example.com commit -q -m c; }
+manifest() { echo "{\"name\":\"x\"$1}" >"$V/.claude-plugin/plugin.json"; }
+check() { (cd "$V" && python3 "$ROOT/tests/check_version.py" HEAD^1 2>&1); }
+passes() { check >/dev/null || { echo "FAIL: $1"; exit 1; }; echo "ok: $1"; }
+fails() { if check >/dev/null; then echo "FAIL: $1"; exit 1; fi; echo "ok: $1"; }
+manifest ''; commit
+echo 1 >"$V/skills/a"; commit; passes "without a version, a skill change needs none"
+manifest ',"version":"1.9.0"'; commit; passes "the first version is accepted"
+echo 1 >"$V/README.md"; commit; passes "a docs change needs no new version"
+echo 2 >"$V/skills/a"; commit; fails "a skill change without a new version is refused"
+has "$(check || true)" "skills/a" "the refusal names the changed file"
+echo 3 >"$V/skills/a"; manifest ',"version":"1.10.0"'; commit; passes "1.10.0 is higher than 1.9.0"
+git -C "$V" rm -q skills/a; commit; fails "removing a skill without a new version is refused"
+manifest ',"version":"1.9.9"'; commit; fails "a lower version is refused"
+manifest ',"version":"2.0"'; commit; fails "a version that is not like 1.2.3 is refused"
+manifest ',"version":"2.0.0"'; git -C "$V" add -A; git -C "$V" -c user.name=t -c user.email=t@example.com commit -q --amend -m c
+manifest ''; commit; fails "removing the version is refused"
 echo "All tests passed."

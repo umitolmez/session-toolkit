@@ -38,7 +38,7 @@ Nothing runs on its own: there are no hooks and nothing is added to your setting
 
 ### Where it goes
 
-The first that fits: fix the source, update something that exists, a hook, a line in CLAUDE.md, a new skill, a new agent. Updates come before new files, because skills with overlapping triggers compete with each other.
+The first that fits: fix the source, update something that exists, a hook, a line in CLAUDE.md, then a new skill or a new agent. It is a skill if the conversation needs the steps, and an agent if it needs only the result of work that reads or prints a lot. Updates come before new files, because skills with overlapping triggers compete with each other.
 
 New items go in the project by default. An item is proposed as global (`~/.claude/`) only if it is about you or your machine, if you asked for it everywhere, or if the same problem came up in another project. Every proposal shows its scope, a new global one also says why, and you can change it.
 

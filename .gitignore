@@ -1,3 +1,5 @@
 __pycache__/
 .DS_Store
 evals/results/
+# Raw transcripts that `claude plugin eval` leaves next to a case
+evals/*/*-*-*-*-*.jsonl

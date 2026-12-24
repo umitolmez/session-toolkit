@@ -31,14 +31,14 @@ Hiçbir şey kendiliğinden çalışmaz: hook yoktur, ayarlarına bir şey eklen
 - Tekrar yaşanma ihtimali yüksek olmalı ve zaten belgelenmemiş olmalıdır.
 - Prosedür ve düzeltmelerde işe yaradığını gösteren kontrol yazılır, yoksa "unverified" diye işaretlenir. Denenip işe yaramayan yollar da saklanır.
 - Bir kez görülen, maliyeti düşük şeyler izleme listesine alınır. Tekrarlanırsa öneriye dönüşür.
-- Silmenin şartları ayrıdır: yanlış, tekrar eden, çelişen veya bir hook'un zaten uyguladığı satırlar ile yerini başkası almış ya da artık çalışmayan skill, agent, hook veya komutlar için önerilir. Silmeden önce kanıt yeniden kontrol edilir.
+- Silmenin şartları ayrıdır: yanlış, tekrar eden, çelişen veya bir hook'un zaten uyguladığı satırlar ile yerini başkası almış ya da artık çalışmayan skill, agent, hook, komut veya rule dosyaları için önerilir. Silmeden önce kanıt yeniden kontrol edilir.
 - Bütün bir dosya kalıcı olarak silinmez: güncel hali git'te yoksa `~/.claude/session-harvest/removed/` altına taşınır.
 - Tabloda en fazla 5 öneri olur. Şartları geçen diğerleri "Also passed" altında listelenir. "Kayda değer bir şey yok" da geçerli bir sonuçtur.
 - Güvenlik kuralı gevşeten veya bütün bir dosyayı silen öneriler ⚠ ile işaretlenir ve "hepsi" onayına girmez. Numarasını ayrıca yazman gerekir.
 
 ### Nereye yazılır?
 
-Sırayla ilk uyan yere: kaynağı düzelt, var olanı güncelle, hook, CLAUDE.md satırı, sonra yeni skill veya yeni agent. Adımlar konuşmanın içinde gerekiyorsa skill, çok okuyan ya da çok çıktı üreten bir işin yalnızca sonucu gerekiyorsa agent olur. Güncelleme yeni dosyadan önce gelir, çünkü benzer durumlarda tetiklenen skill'ler birbiriyle çakışır.
+Sırayla ilk uyan yere: kaynağı düzelt, var olanı güncelle, hook, rule dosyası, CLAUDE.md satırı, sonra yeni skill veya yeni agent. Rule dosyası (`.claude/rules/`) yalnızca belirli dosyaları ilgilendiren kurallar içindir ve Claude o dosyalardan birini açınca yüklenir. Adımlar konuşmanın içinde gerekiyorsa skill, çok okuyan ya da çok çıktı üreten bir işin yalnızca sonucu gerekiyorsa agent olur. Güncelleme yeni dosyadan önce gelir, çünkü benzer durumlarda tetiklenen skill'ler birbiriyle çakışır.
 
 Yeni öneriler varsayılan olarak projeye yazılır. Bir öneri ancak seninle ya da bilgisayarınla ilgiliyse, her yerde geçerli olmasını istediysen veya aynı sorun başka bir projede de çıktıysa global (`~/.claude/`) olur. Her öneride kapsam yazar, yeni global önerilerde nedeni de belirtilir ve kapsamı değiştirebilirsin.
 

@@ -1,5 +1,6 @@
 {
   "name": "session-toolkit",
+  "version": "1.0.0",
   "description": "Review a session and approve what becomes a skill, agent, hook or rule",
   "author": { "name": "umitolmez" },
   "repository": "https://github.com/umitolmez/session-toolkit",

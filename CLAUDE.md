@@ -1,6 +1,9 @@
 # session-toolkit
 
-Every push to `main` is a release, because `plugin.json` has no `version`.
+Users get an update only when `version` in `.claude-plugin/plugin.json` goes up. Raise it in every
+pull request that changes what users get (`skills/`, `plugin.json`): patch for a fix, minor for new
+behavior, major for a change that breaks how it is used. A change to only tests, evals or docs
+needs no new version. Do not add `version` to `marketplace.json`: one place is enough.
 
 Before pushing, run both:
 

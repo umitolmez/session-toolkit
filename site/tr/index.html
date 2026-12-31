@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>session-toolkit: Claude Code session’larının öğrettikleri kalsın</title>
+<meta name="description" content="Biten bir session’ı gözden geçirip hangi skill, agent, hook veya kuralın ekleneceğini, güncelleneceğini ya da silineceğini öneren ücretsiz Claude Code eklentisi. Kararı sen verirsin.">
+<link rel="canonical" href="https://umitolmez.github.io/session-toolkit/tr/">
+<link rel="alternate" hreflang="en" href="https://umitolmez.github.io/session-toolkit/">
+<link rel="alternate" hreflang="tr" href="https://umitolmez.github.io/session-toolkit/tr/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="session-toolkit: Claude Code session’larının öğrettikleri kalsın">
+<meta property="og:description" content="Biten bir session’ı gözden geçirip hangi skill, agent, hook veya kuralın ekleneceğini, güncelleneceğini ya da silineceğini öneren ücretsiz Claude Code eklentisi. Kararı sen verirsin.">
+<meta property="og:url" content="https://umitolmez.github.io/session-toolkit/tr/">
+<meta property="og:image" content="https://umitolmez.github.io/session-toolkit/icon.png">
+<meta name="theme-color" content="#17453b">
+<link rel="icon" href="../icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&amp;family=Gabarito:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="../style.css">
+<script src="../site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<header class="wrap top">
+  <a class="brand" href="./"><img src="../icon.png" alt="" width="40" height="40">session-toolkit</a>
+  <a class="section-link" href="#how">Nasıl çalışıyor?</a>
+  <a class="section-link" href="#where">Nereye yazılır?</a>
+  <a class="section-link" href="#privacy">Gizlilik</a>
+  <a href="../" lang="en" hreflang="en">English</a>
+  <a href="https://github.com/umitolmez/session-toolkit">GitHub</a>
+</header>
+
+<main id="main">
+<div class="wrap hero">
+  <div class="pitch">
+    <h1>Session biter, öğrettikleri kalır.</h1>
+    <div>
+      <p>Bir Claude Code eklentisi. <code>harvest</code> skill’i çalışma session’ını gözden geçirir; hangi skill, agent, hook veya kuralın ekleneceğini, güncelleneceğini ya da silineceğini önerir. Numaraları sen seçersin. Seçmeden hiçbir şey yazılmaz.</p>
+      <div class="actions"><a class="button" href="#install">Kur</a><a href="https://github.com/umitolmez/session-toolkit">Ücretsiz ve açık kaynak, GitHub’da</a></div>
+    </div>
+  </div>
+
+  <div class="bubble" id="demo" data-none="Henüz hiçbir şey yazılmadı." data-some="Yalnızca bunlar değişir:" data-all="5 numara bütün bir dosyayı siliyor, bu yüzden “hepsi” onu kapsamaz. Numarasını ayrıca yazman gerekir.">
+    <div class="bubble-head"><h2>Hangi numaraları yazayım?</h2><p>Örnek bir inceleme. Birkaçını seçip dene.</p></div>
+    <label class="pick"><input type="checkbox" data-write="scripts/migrate.sh: bütün parametreleri ilet"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 7"/></svg></span><span class="num">1</span><span class="what"><b>scripts/migrate.sh</b><small>File (project), Fix</small></span><span class="why">Script <code>--dry-run</code> parametresini sessizce yuttu, migration gerçekten çalıştı.</span><span class="benefit">Yüksek fayda</span></label>
+    <label class="pick"><input type="checkbox" data-write=".claude/settings.json ve .claude/hooks/no-focused-tests.sh: yeni hook"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 7"/></svg></span><span class="num">2</span><span class="what"><b>no-focused-tests</b><small>Hook (project), New</small></span><span class="why">Testler yeşil görünüyordu, ama unutulan bir <code>.only</code> yüzünden tek test çalışmıştı.</span><span class="benefit">Yüksek fayda</span></label>
+    <label class="pick"><input type="checkbox" data-write=".claude/skills/preview-deploy/SKILL.md: seed adımını ekle"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 7"/></svg></span><span class="num">3</span><span class="what"><b>preview-deploy</b><small>Skill (project), Update</small></span><span class="why">Seed adımını iki kez anlattın.</span><span class="benefit">Yüksek fayda</span></label>
+    <label class="pick"><input type="checkbox" data-write=".claude/rules/fixtures.md: yeni kural, yalnızca tests/fixtures/** için yüklenir"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 7"/></svg></span><span class="num">4</span><span class="what"><b>fixtures</b><small>Rule (project), New</small></span><span class="why">Fixture dosyalarındaki tarih biçimini düzelttin.</span><span class="benefit">Orta fayda</span></label>
+    <label class="pick"><input type="checkbox" data-write=".claude/commands/old-release.md: silinir, git&#x27;te kalır" data-warn><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 7"/></svg></span><span class="num">5</span><span class="what"><b>⚠ old-release</b><small>Command (project), Remove</small></span><span class="why">Yerini <code>release</code> skill’i aldı. Güncel hali git’te var.</span><span class="benefit">Düşük fayda</span></label>
+    <div class="reply">
+      <div class="quick js-only"><button type="button" data-pick="all">“Hepsi” de</button><button type="button" data-pick="none">Temizle</button></div>
+      <div class="result" aria-live="polite"><strong>Henüz hiçbir şey yazılmadı.</strong></div>
+    </div>
+  </div>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Sen çalıştırırsın, kendiliğinden çalışmaz</h2>
+    <p class="lead">Hook yoktur, ayarlarına bir şey eklenmez. Session’ı kapatmadan önce, Claude konuşmanın tamamını görürken çalıştır.</p>
+    <ol class="steps">
+      <li><h3>harvest’i çalıştır</h3><p>Session’ın sonunda. Eski session’lar için <code>past</code> yaz ve en fazla üç tane seç.</p></li>
+      <li><h3>Claude kanıt arar</h3><p>Düzeltmelerin, hatalar ve çözümleri, yalnızca yeşil görünen kontroller, birden çok kez yapılan adımlar.</p></li>
+      <li><h3>Sen seçersin</h3><p>Öneriler numaralı gelir. Her birinin kanıtı, tam içeriği ve dosya yolu yazar. Kapsamı da değiştirebilirsin.</p></li>
+      <li><h3>Yalnızca onlar yazılır</h3><p>Kararların kaydedilir. Reddettiğin bir fikir, yeni bir kanıt yoksa tekrar önerilmez.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="where" class="cream">
+  <div class="wrap">
+    <h2>Çoğu ders için yeni skill gerekmez</h2>
+    <p class="lead">Benzer durumlarda tetiklenen skill’ler birbiriyle çakışır. Bu yüzden her öneri, bu listede uyan ilk yere yazılır.</p>
+    <ol class="ladder">
+      <li><h3>Kaynağı düzelt</h3><p>Script, config veya README yanlışsa düzeltilecek yer orasıdır.</p></li>
+      <li><h3>Var olanı güncelle</h3><p>Bir skill, agent, hook veya rule dosyasında adım eksiktir ya da yanlış tetiklenmiştir.</p></li>
+      <li><h3>Hook</h3><p>Her zaman geçerli olması gereken ve bir script’in denetleyebileceği kural.</p></li>
+      <li><h3>Rule dosyası</h3><p>Yalnızca belirli dosyaları ilgilendirir. Claude onlardan birini açınca yüklenir.</p></li>
+      <li><h3>CLAUDE.md satırı</h3><p>Neredeyse her session’da gereken kısa bir bilgi.</p></li>
+      <li><h3>Yeni skill veya yeni agent</h3><p>Adımlar konuşmanın içinde gerekiyorsa skill. Çok okuyan ya da çok çıktı üreten bir işin yalnızca sonucu gerekiyorsa agent.</p></li>
+    </ol>
+    <p class="after">Yeni öneriler projeye yazılır. Bir öneri ancak seninle ya da bilgisayarınla ilgiliyse, her yerde geçerli olmasını istediysen veya aynı sorun başka bir projede de çıktıysa global olur.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div><h2>Liste bilerek kısa</h2><p class="lead">“Kayda değer bir şey yok” da geçerli bir sonuçtur.</p></div>
+    <dl class="rules">
+      <div><dt>Kanıt gerekir</dt><dd>Her ekleme veya güncelleme session’da yaşanan bir şeye dayanır. Tekrar yaşanma ihtimali yüksek olmalı ve zaten belgelenmemiş olmalıdır.</dd></div>
+      <div><dt>Bir kez görülen, izleme listesine girer</dt><dd>Maliyeti düşükse bekler. Tekrarlanırsa öneriye dönüşür.</dd></div>
+      <div><dt>Düzeltmenin nasıl doğrulandığı yazılır</dt><dd>İşe yaradığını gösteren kontrol kaydedilir. Yoksa “unverified” diye işaretlenir. İşe yaramayan yollar da saklanır.</dd></div>
+      <div><dt>Tabloda en fazla beş öneri olur</dt><dd>Şartları geçen diğerleri altında listelenir, hiçbiri sessizce atılmaz.</dd></div>
+      <div><dt>Riskli değişiklikler ayrı durur</dt><dd>Güvenlik kuralı gevşeten veya bütün bir dosyayı silen öneriler ⚠ ile işaretlenir ve numarasını ayrıca yazman gerekir.</dd></div>
+      <div><dt>Dosyalar kalıcı olarak silinmez</dt><dd>Dosyanın güncel hali git’te yoksa <code>~/.claude/session-harvest/removed/</code> altına taşınır.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="privacy" class="cream">
+  <div class="wrap split">
+    <h2>Neyi okur, neyi saklar?</h2>
+    <dl class="rules">
+      <div><dt>Script senin bilgisayarında çalışır</dt><dd>Ağ erişimi yoktur, model çağrısı yapmaz.</dd></div>
+      <div><dt>İnceleme kendi Claude session’ında yapılır</dt><dd><code>past</code> kullanınca son session’ların listesi ve seçtiklerinin kısa özetleri Claude’a verilir. Bunlar Claude Code’un zaten sakladığı kayıtlardan gelir.</dd></div>
+      <div><dt>Gizli bilgiler ayıklanır, ama garanti değildir</dt><dd>Yaygın parola ve token kalıpları önce çıkarılır. Yine de buna güvenme, gözden kaçan olabilir.</dd></div>
+      <div><dt>Kararlar tek dosyada tutulur</dt><dd><code>~/.claude/session-harvest/ledger.jsonl</code>. Bir projede onayladıkların veya izlemeye aldıkların, <code>harvest</code>’i başka bir projede çalıştırınca Claude’a da gösterilir.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="install" class="deep">
+  <div class="wrap split">
+    <div><h2>Kurulum</h2><p class="lead">Claude Code, Python 3.9 veya üstü ve git gerekir. Başka bağımlılığı yoktur.</p></div>
+    <div class="install">
+      <h3>Terminalde</h3>
+      <div class="code"><pre tabindex="0"><code>claude plugin marketplace add umitolmez/session-toolkit &amp;&amp;
+claude plugin install session-toolkit@umitolmez</code></pre><button type="button" class="copy js-only" data-done="Kopyalandı">Kopyala</button></div>
+      <h3>Claude Code’da</h3>
+      <dl class="commands">
+        <div><dt><code>/session-toolkit:harvest</code></dt><dd>Şu anki session’ı inceler.</dd></div>
+        <div><dt><code>/session-toolkit:harvest past</code></dt><dd>Bu projenin son session’larını listeler ve seçtiklerini inceler.</dd></div>
+      </dl>
+      <h3>Güncelleme</h3>
+      <div class="code"><pre tabindex="0"><code>claude plugin marketplace update umitolmez &amp;&amp;
+claude plugin update session-toolkit@umitolmez</code></pre><button type="button" class="copy js-only" data-done="Kopyalandı">Kopyala</button></div>
+      <p>Sonra <code>/reload-plugins</code> çalıştır veya yeni bir session aç. Otomatik güncelleme için <code>/plugin</code> yaz, Marketplaces’i aç, <code>umitolmez</code>’i seç ve auto-update’i etkinleştir.</p>
+      <h3>Durum</h3>
+      <p>Yeni. Script örnek kayıtlarla test ediliyor, ama önerilerin sonraki session’ları ne kadar iyileştirdiğine dair henüz veri yok. Denersen <a href="https://github.com/umitolmez/session-toolkit/issues">nasıl gittiğini yaz</a>.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p>session-toolkit bir Anthropic ürünü değildir.</p>
+  <a href="https://github.com/umitolmez/session-toolkit">GitHub</a><a href="https://github.com/umitolmez/session-toolkit/issues">Sorun bildir</a><a href="https://github.com/umitolmez/session-toolkit/blob/main/LICENSE">MIT lisansı</a>
+</div></footer>
+</body>
+</html>

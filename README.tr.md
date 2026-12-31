@@ -1,6 +1,6 @@
 # session-toolkit
 
-*[English](README.md)*
+*[Web sitesi](https://umitolmez.github.io/session-toolkit/tr/) · [English](README.md)*
 
 Claude Code session'ları için bir eklenti. İlk skill'i `harvest`, biten bir çalışma session'ını gözden geçirip hangi skill, agent, hook veya kuralın ekleneceğini, güncelleneceğini ya da silineceğini önerir. Numaraları sen seçersin. Seçmeden hiçbir şey yazılmaz.
 

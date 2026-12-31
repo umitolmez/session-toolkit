@@ -17,3 +17,7 @@ to `.claude-plugin/marketplace.json`.
 
 When `harvest.py` prints a new kind of text, pass it through `cut()`, or through `reply()` if it
 answers a question. Add a test with a secret that no pattern recognizes, such as `barevalue1`.
+
+The website is `site/`: plain HTML, no build step, deployed by `pages.yml` on every push to `main`.
+`site/index.html` and `site/tr/index.html` have the same structure, so change both. When behavior in
+`SKILL.md` or the README changes, check that the website still says the same.

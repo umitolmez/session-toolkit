@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>session-toolkit: keep what a Claude Code session taught you</title>
+<meta name="description" content="A free Claude Code plugin that reviews a finished session and proposes which skills, agents, hooks or rules to add, update or remove. You approve each one.">
+<link rel="canonical" href="https://umitolmez.github.io/session-toolkit/">
+<link rel="alternate" hreflang="en" href="https://umitolmez.github.io/session-toolkit/">
+<link rel="alternate" hreflang="tr" href="https://umitolmez.github.io/session-toolkit/tr/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="session-toolkit: keep what a Claude Code session taught you">
+<meta property="og:description" content="A free Claude Code plugin that reviews a finished session and proposes which skills, agents, hooks or rules to add, update or remove. You approve each one.">
+<meta property="og:url" content="https://umitolmez.github.io/session-toolkit/">
+<meta property="og:image" content="https://umitolmez.github.io/session-toolkit/icon.png">
+<meta name="theme-color" content="#17453b">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&amp;family=Gabarito:wght@600;700;800&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+  <a class="brand" href="./"><img src="icon.png" alt="" width="40" height="40">session-toolkit</a>
+  <a class="section-link" href="#how">How it works</a>
+  <a class="section-link" href="#where">Where it goes</a>
+  <a class="section-link" href="#privacy">Privacy</a>
+  <a href="tr/" lang="tr" hreflang="tr">Türkçe</a>
+  <a href="https://github.com/umitolmez/session-toolkit">GitHub</a>
+</header>
+
+<main id="main">
+<div class="wrap hero">
+  <div class="pitch">
+    <h1>Keep what the session taught you.</h1>
+    <div>
+      <p>A Claude Code plugin. Its <code>harvest</code> skill reviews your work session and proposes which skills, agents, hooks or rules to add, update or remove. You pick the numbers. Nothing is written before that.</p>
+      <div class="actions"><a class="button" href="#install">Install</a><a href="https://github.com/umitolmez/session-toolkit">Free and open source on GitHub</a></div>
+    </div>
+  </div>
+
+  <div class="bubble" id="demo" data-none="Nothing is written yet." data-some="Only these are changed:" data-all="Number 5 deletes a whole file, so “all” does not cover it. You have to name it.">
+    <div class="bubble-head"><h2>Which numbers should I write?</h2><p>An example review. Try picking some.</p></div>
+    <label class="pick"><input type="checkbox" data-write="scripts/migrate.sh: pass every argument on"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 7"/></svg></span><span class="num">1</span><span class="what"><b>scripts/migrate.sh</b><small>File (project), Fix</small></span><span class="why">The wrapper silently dropped <code>--dry-run</code>, so the migration really ran.</span><span class="benefit">High benefit</span></label>
+    <label class="pick"><input type="checkbox" data-write=".claude/settings.json and .claude/hooks/no-focused-tests.sh: new hook"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 7"/></svg></span><span class="num">2</span><span class="what"><b>no-focused-tests</b><small>Hook (project), New</small></span><span class="why">The tests looked green, but a leftover <code>.only</code> let only one test run.</span><span class="benefit">High benefit</span></label>
+    <label class="pick"><input type="checkbox" data-write=".claude/skills/preview-deploy/SKILL.md: add the seed step"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 7"/></svg></span><span class="num">3</span><span class="what"><b>preview-deploy</b><small>Skill (project), Update</small></span><span class="why">You explained the seed step twice.</span><span class="benefit">High benefit</span></label>
+    <label class="pick"><input type="checkbox" data-write=".claude/rules/fixtures.md: new rule, loads only for tests/fixtures/**"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 7"/></svg></span><span class="num">4</span><span class="what"><b>fixtures</b><small>Rule (project), New</small></span><span class="why">You corrected the date format in fixture files.</span><span class="benefit">Medium benefit</span></label>
+    <label class="pick"><input type="checkbox" data-write=".claude/commands/old-release.md: removed, still in git" data-warn><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 7"/></svg></span><span class="num">5</span><span class="what"><b>⚠ old-release</b><small>Command (project), Remove</small></span><span class="why">The <code>release</code> skill replaced it. Git has its current content.</span><span class="benefit">Low benefit</span></label>
+    <div class="reply">
+      <div class="quick js-only"><button type="button" data-pick="all">Say “all”</button><button type="button" data-pick="none">Clear</button></div>
+      <div class="result" aria-live="polite"><strong>Nothing is written yet.</strong></div>
+    </div>
+  </div>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <h2>You run it. It never runs itself.</h2>
+    <p class="lead">There are no hooks and nothing is added to your settings. Run it before you close a session, while Claude still has the whole conversation.</p>
+    <ol class="steps">
+      <li><h3>Run harvest</h3><p>At the end of a session, or with <code>past</code> to pick up to three earlier ones.</p></li>
+      <li><h3>Claude looks for evidence</h3><p>Your corrections, errors and their fixes, checks that only looked green, steps done more than once.</p></li>
+      <li><h3>You choose</h3><p>Proposals come numbered, each with its evidence, exact content and file path. You can change the scope too.</p></li>
+      <li><h3>Only those are written</h3><p>Your decisions go to a ledger, so an idea you rejected is not proposed again without new evidence.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="where" class="cream">
+  <div class="wrap">
+    <h2>Most lessons don’t need a new skill</h2>
+    <p class="lead">Skills with overlapping triggers compete with each other. So each proposal takes the first place on this list that fits.</p>
+    <ol class="ladder">
+      <li><h3>Fix the source</h3><p>The script, config or README is wrong. Correct that.</p></li>
+      <li><h3>Update what exists</h3><p>A skill, agent, hook or rule file is missing a step or misfired.</p></li>
+      <li><h3>Hook</h3><p>A rule that must always hold and that a script can check.</p></li>
+      <li><h3>Rule file</h3><p>Matters only with certain files. Loads when Claude opens one of them.</p></li>
+      <li><h3>A line in CLAUDE.md</h3><p>A short fact needed in nearly every session.</p></li>
+      <li><h3>New skill or new agent</h3><p>A skill if the conversation needs the steps. An agent if it needs only the result of work that reads or prints a lot.</p></li>
+    </ol>
+    <p class="after">New items go in the project. One is proposed as global only if it is about you or your machine, if you asked for it everywhere, or if the same problem came up in another project.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div><h2>A short list, on purpose</h2><p class="lead">“Nothing worth keeping” is a valid result.</p></div>
+    <dl class="rules">
+      <div><dt>It needs evidence</dt><dd>Every addition or update points to something that happened in the session, is likely to happen again, and is not documented already.</dd></div>
+      <div><dt>Seen once goes on a watch list</dt><dd>If it cost little, it waits. It becomes a proposal when it happens again.</dd></div>
+      <div><dt>Fixes say how they were checked</dt><dd>The check that showed a fix works is recorded. Without one, it is marked “unverified”. What did not work is kept too.</dd></div>
+      <div><dt>At most five in the table</dt><dd>Others that pass are listed below it, so none is dropped silently.</dd></div>
+      <div><dt>Risky changes stand apart</dt><dd>Anything that loosens a safety rule or deletes a whole file is marked ⚠ and needs its own number.</dd></div>
+      <div><dt>Files are never deleted for good</dt><dd>If git does not have a file’s current content, the file is moved to <code>~/.claude/session-harvest/removed/</code>.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="privacy" class="cream">
+  <div class="wrap split">
+    <h2>What it reads and what it keeps</h2>
+    <dl class="rules">
+      <div><dt>The script stays on your machine</dt><dd>It has no network access and makes no model calls.</dd></div>
+      <div><dt>The review happens in your Claude session</dt><dd>With <code>past</code>, a list of recent sessions and short digests of the ones you pick are given to Claude. They come from the transcripts Claude Code already keeps.</dd></div>
+      <div><dt>Secrets are filtered, not guaranteed</dt><dd>Common password and token patterns are removed first. This is best effort, so do not rely on it.</dd></div>
+      <div><dt>Decisions are kept in one file</dt><dd><code>~/.claude/session-harvest/ledger.jsonl</code>. What you approved or are watching in one project is also shown to Claude when you run <code>harvest</code> in another.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="install" class="deep">
+  <div class="wrap split">
+    <div><h2>Install</h2><p class="lead">You need Claude Code, Python 3.9 or later, and git. Nothing else.</p></div>
+    <div class="install">
+      <h3>In your terminal</h3>
+      <div class="code"><pre tabindex="0"><code>claude plugin marketplace add umitolmez/session-toolkit &amp;&amp;
+claude plugin install session-toolkit@umitolmez</code></pre><button type="button" class="copy js-only" data-done="Copied">Copy</button></div>
+      <h3>In Claude Code</h3>
+      <dl class="commands">
+        <div><dt><code>/session-toolkit:harvest</code></dt><dd>Reviews the current session.</dd></div>
+        <div><dt><code>/session-toolkit:harvest past</code></dt><dd>Lists recent sessions of this project and reviews the ones you pick.</dd></div>
+      </dl>
+      <h3>Update</h3>
+      <div class="code"><pre tabindex="0"><code>claude plugin marketplace update umitolmez &amp;&amp;
+claude plugin update session-toolkit@umitolmez</code></pre><button type="button" class="copy js-only" data-done="Copied">Copy</button></div>
+      <p>Then run <code>/reload-plugins</code> or start a new session. For automatic updates, run <code>/plugin</code>, open Marketplaces, select <code>umitolmez</code> and turn on auto-update.</p>
+      <h3>Status</h3>
+      <p>New. The script is tested with sample transcripts, but there is no data yet on how much the proposals improve later sessions. If you try it, <a href="https://github.com/umitolmez/session-toolkit/issues">tell us how it went</a>.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p>session-toolkit is not made by Anthropic.</p>
+  <a href="https://github.com/umitolmez/session-toolkit">GitHub</a><a href="https://github.com/umitolmez/session-toolkit/issues">Issues</a><a href="https://github.com/umitolmez/session-toolkit/blob/main/LICENSE">MIT License</a>
+</div></footer>
+</body>
+</html>
